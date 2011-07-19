@@ -1,0 +1,63 @@
+<HTML>
+	<HEAD>
+		<TITLE>
+			Mach Number
+		</TITLE>
+		<X-SAS-WINDOW TOP=44 BOTTOM=615 LEFT=8 RIGHT=538>
+	</HEAD>
+	<BODY BGCOLOR="#FFFFFF" background="images/graph.gif">
+		<H1 ALIGN=CENTER>
+			Mach Number
+		</H1>
+		<P ALIGN=CENTER>
+			<FONT SIZE=6>M</FONT>
+		</P>
+		<P ALIGN=CENTER>
+			<HR WIDTH="60%">
+		</P>
+		<P>
+			This parameter represents Mach number. Mach number is defined as the ratio of the local <A HREF="VT.html">true airspeed</A> to the local <A HREF="a.html">speed of sound</A>. It is a measure of how fast the air is moving relative to the speed of sound in that air. If the air (or an object through stationary air) is moving at Mach = 0.90, then it is moving at 90% of the local speed of sound. Some people over simplify Mach number by assuming that the speed of sound is a constant, but actually, the speed of sound is a function of air <A HREF="T.html">temperature</A>, so it varies with <A HREF="altitude.html">altitude</A>.
+		</P>
+		<P>
+			<HR WIDTH="60%">
+		</P>
+		<P>
+			The following methods are used by this program to calculate Mach number:
+		</P>
+		<UL>
+			<LI>Mach number is defined as the local <A HREF="VT.html">true airspeed</A> divided by the local <A HREF="a.html">speed of sound</A>:
+			<P ALIGN=CENTER>
+				<IMG SRC="images/Mfn_VT_a.gif" WIDTH=39 HEIGHT=25 X-SAS-UseImageWidth X-SAS-UseImageHeight ALIGN=bottom>
+			</P>
+			<LI>If you know the <A HREF="P.html">static pressure</A> at altitude (<IMG SRC="images/P.gif" WIDTH=10 HEIGHT=10 X-SAS-UseImageWidth X-SAS-UseImageHeight ALIGN=top>) and the <A HREF="PT.html">total pressure</A> (<IMG SRC="images/PT.gif" WIDTH=13 HEIGHT=13 X-SAS-UseImageWidth X-SAS-UseImageHeight ALIGN=top>), then you can calculate <A HREF="Mach.html">Mach number</A> using the following equation:
+			<P ALIGN=CENTER>
+				<IMG SRC="images/Mfn_PT_P.gif" WIDTH=123 HEIGHT=45 X-SAS-UseImageWidth X-SAS-UseImageHeight ALIGN=bottom>
+			</P>
+			<LI>If you know the <A HREF="T.html">static temperature</A> at altitude (T) and the <A HREF="TT.html">total temperature</A> (<IMG SRC="images/TT.gif" WIDTH=12 HEIGHT=13 X-SAS-UseImageWidth X-SAS-UseImageHeight ALIGN=top>), then you can calculate <A HREF="Mach.html">Mach number</A> using the following equation:
+			<P ALIGN=CENTER>
+				&nbsp;
+			</P>
+			<LI>If you know the <A HREF="rho.html">static density</A> at altitude (rho) and the <A HREF="rhoT.html">total density</A> (<IMG SRC="images/rhoT.gif" WIDTH=9 HEIGHT=9 X-SAS-UseImageWidth X-SAS-UseImageHeight ALIGN=top>), then you can calculate <A HREF="Mach.html">Mach number</A> using the following equation:
+			<P ALIGN=CENTER>
+				&nbsp;
+			</P>
+			<LI>If you know the <A HREF="VC.html">calibrated airspeed</A> and the <A HREF="delta.html">pressure ratio</A> with altitude, you can calculate Mach number using the following equation:
+			<P ALIGN=CENTER>
+				<IMG SRC="images/Mfn_VC_delta.gif" WIDTH=262 HEIGHT=73 X-SAS-UseImageWidth X-SAS-UseImageHeight ALIGN=bottom>
+			</P>
+			<P>
+				Where <IMG SRC="images/a0.gif" WIDTH=11 HEIGHT=10 X-SAS-UseImageWidth X-SAS-UseImageHeight ALIGN=top>is the speed of sound at sea level and <IMG SRC="images/gamma.gif" WIDTH=9 HEIGHT=13 X-SAS-UseImageWidth X-SAS-UseImageHeight ALIGN=top>is the specific heat ratio for air (=1.4).
+			</P>
+		</UL>
+		<P>
+			<HR>
+			<FONT SIZE=1>Created: November 3, 1999</FONT>
+		</P>
+		<P>
+			<FONT SIZE=1>Modified: October 13, 2003</FONT>
+		</P>
+		<P>
+			&nbsp;
+		</P>
+	</BODY>
+</HTML>

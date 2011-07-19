@@ -1,0 +1,53 @@
+<!--This file created 11/3/99 8:36 PM by Claris Home Page version 1.0-->
+<HTML>
+	<HEAD>
+		<TITLE>
+			Speed of Sound
+		</TITLE>
+		<META NAME=GENERATOR CONTENT="Claris Home Page 1.0">
+		<X-SAS-WINDOW TOP=44 BOTTOM=615 LEFT=8 RIGHT=538>
+	</HEAD>
+	<BODY BGCOLOR="#FFFFFF" background="images/graph.gif">
+		<H1 ALIGN=CENTER>
+			Speed of Sound
+		</H1>
+		<P ALIGN=CENTER>
+			<FONT SIZE=6>a</FONT>
+		</P>
+		<P ALIGN=CENTER>
+			<HR WIDTH="60%">
+		</P>
+		<P>
+			This parameter represents the speed of sound. This is the <A HREF="VT.html">true airspeed</A> of a sound wave in the air at a given <A HREF="T.html">temperature</A>. Air in general is compressible. When a disturbance produces a small pressure change at a certain point (like your vocal chords), this pressure change will propagate through the air as a pressure wave at the speed of sound.
+		</P>
+		<P>
+			<HR WIDTH="60%">
+		</P>
+		<P>
+			The following methods are used by this program to calculate the speed of sound:
+		</P>
+		<UL>
+			<LI>The speed of sound is defined as a function of <A HREF="T.html">temperature</A>. However, for the purposes of this program, casting temperature as <A HREF="theta.html">temperature ratio</A> is more efficient:
+			<P ALIGN=CENTER>
+				<IMG SRC="images/afn_theta.gif" WIDTH=46 HEIGHT=14 X-SAS-UseImageWidth X-SAS-UseImageHeight ALIGN=bottom>
+			</P>
+			<P>
+				Where <IMG SRC="images/a0.gif" WIDTH=11 HEIGHT=10 X-SAS-UseImageWidth X-SAS-UseImageHeight ALIGN=top> is the speed of sound at sea level under standard conditions.
+			</P>
+			<LI>If you know the <A HREF="VT.html">true airspeed</A> and <A HREF="Mach.html">Mach number</A>, you can calculate the speed of sound with the following equation:
+			<P ALIGN=CENTER>
+				<IMG SRC="images/afn_VT_M.gif" WIDTH=33 HEIGHT=25 X-SAS-UseImageWidth X-SAS-UseImageHeight ALIGN=bottom>
+			</P>
+		</UL>
+		<P>
+			<HR>
+			<FONT SIZE=1>Created: November 3, 1999</FONT>
+		</P>
+		<P>
+			<FONT SIZE=1>Modified: October 13, 2003</FONT>
+		</P>
+		<P>
+			&nbsp;
+		</P>
+	</BODY>
+</HTML>
