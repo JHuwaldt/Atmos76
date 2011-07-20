@@ -24,11 +24,14 @@ import java.util.List;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Iterator;
+import java.util.ResourceBundle;
+import java.io.FilenameFilter;
 import javax.swing.SwingUtilities;
 import javax.swing.JMenu;
 import javax.swing.JMenuItem;
 
 import net.roydesign.app.Application;
+import net.roydesign.app.AboutJMenuItem;
 
 
 /**
@@ -43,28 +46,61 @@ import net.roydesign.app.Application;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  April 25, 2004
-*  @version   July 31, 2004
+*  @version   November 9, 2010
 **/
 public class MDIApplication extends Application {
 
 	/**
 	*  A list of all open document windows.
 	**/
-	private static Stack openWindows = new Stack();
+	private static Stack<Frame> openWindows = new Stack();
 	
 	/**
 	*  A list of references to JMenu objects used to hold "Windows" menus.
 	**/
-	private static List windowsMenus = new ArrayList();
+	private static List<SoftReference<JMenu>> windowsMenus = new ArrayList();
 	
 	/**
 	*  A list of objects that want to be notified if the application is going'
 	*  to quit.
 	**/
-	private static List quitList = new ArrayList();
+	private static List<QuitListener> quitList = new ArrayList();
+	
+	/**
+	*  The resource bundle for this application.
+	**/
+	private ResourceBundle resBundle = null;
+	
+	/**
+	*  The filename filter for this application.
+	**/
+	private FilenameFilter fnFilter = null;
 	
 	
 	//-------------------------------------------------------------------------
+	/**
+	*  Constructor a new Application instance with no name.
+	**/
+	public MDIApplication() {
+		
+		//  Handle "Application ReOpen Event" by bringing a window forward or by creating a
+		//  new blank document window if there are no currently open windows.
+		addReopenApplicationListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				// If a window exists, bring it to the front, otherwise create a new document window.
+				if (!openWindows.empty()) {
+					Frame window = openWindows.peek();
+					window.setVisible(true);
+					
+				} else {
+					//  Create a new blank document window for this application.
+					handleNew(null);
+				}
+			}
+		});
+		
+	}
+	
 	/**
 	*  Constructor a new Application instance that has the specified name.
 	*
@@ -81,8 +117,8 @@ public class MDIApplication extends Application {
 			public void actionPerformed(ActionEvent e) {
 				// If a window exists, bring it to the front, otherwise create a new document window.
 				if (!openWindows.empty()) {
-					Frame window = (Frame)openWindows.peek();
-					window.show();
+					Frame window = openWindows.peek();
+					window.setVisible(true);
 					
 				} else {
 					//  Create a new blank document window for this application.
@@ -93,6 +129,44 @@ public class MDIApplication extends Application {
 	}
 
 	//-------------------------------------------------------------------------
+	/**
+	*  Used to set the resource bundle for this application.  This is provided as
+	*  a convencience for storing the resource bundle so that it is accessible
+	*  throughout an application.
+	*
+	*  @param bundle  The resource bundle to be stored with this application.
+	**/
+	public void setResourceBundle(ResourceBundle bundle) {
+		this.resBundle = bundle;
+	}
+	
+	/**
+	*  Returns the resource bundle stored with this application.  If no resource
+	*  bundle has been stored, then null is returned.
+	**/
+	public ResourceBundle getResourceBundle() {
+		return resBundle;
+	}
+	
+	/**
+	*  Used to set the filename filter for this application.  This is provided as
+	*  a convencience for storing the filename filter so that it is accessible
+	*  throughout an application.
+	*
+	*  @param filter  The filename filter to be stored with this application.
+	**/
+	public void setFilenameFilter(FilenameFilter filter) {
+		this.fnFilter = filter;
+	}
+	
+	/**
+	*  Return a reference to this application's file name filter or null
+	*  if a filename filter has not been stored.
+	**/
+	public FilenameFilter getFilenameFilter() {
+		return fnFilter;
+	}
+	
 	/**
 	*  Register the supplied window with the list of windows managed by this
 	*  MDI Application.  Technically, the window should be made visible before
@@ -114,10 +188,12 @@ public class MDIApplication extends Application {
 			public void windowClosed(WindowEvent e) {
 				Object aWindow = e.getWindow();
 				int idx = openWindows.indexOf(aWindow);
-				removeMenuItem(openWindows.size() - idx - 1);
-				openWindows.remove(idx);
+				if (idx >= 0) {
+					removeMenuItem(openWindows.size() - idx - 1);
+					openWindows.remove(idx);
+				}
 				
-				//  On on-Mac systems, quit if there are no open windows.
+				//  On non-Mac systems, quit if there are no open windows.
 				if (!AppUtilities.isMacOS() && openWindows.size() == 0)
 					handleQuit(null);
 			}
@@ -156,7 +232,7 @@ public class MDIApplication extends Application {
 	public Frame getTopWindow() {
 		Frame window = null;
 		if (!openWindows.empty())
-			window = (Frame)openWindows.peek();
+			window = openWindows.peek();
 		return window;
 	}
 	
@@ -192,6 +268,7 @@ public class MDIApplication extends Application {
 	public void windowTitleChanged(Frame window) {
 		//  Find the window in the list of open windows.
 		int idx = openWindows.indexOf(window);
+		if (idx < 0)	return;
 		
 		//  Adjust the index to be top down instead of bottom up.
 		idx = openWindows.size() - idx - 1;
@@ -201,10 +278,8 @@ public class MDIApplication extends Application {
 			String title = window.getTitle();
 			
 			//  Loop over all the Windows Menus in existance.
-			for (Iterator i=windowsMenus.iterator(); i.hasNext(); ) {
-				SoftReference ref = (SoftReference)i.next();
-				JMenu menu = (JMenu)ref.get();
-				
+			for (SoftReference<JMenu> ref : windowsMenus ) {
+				JMenu menu = ref.get();
 				if (menu != null) {
 					JMenuItem item = menu.getItem(idx);
 					item.setText(title);
@@ -219,7 +294,7 @@ public class MDIApplication extends Application {
 	**/
 	private void createNewMenuItems(JMenu menu) {
 		for (int i=openWindows.size()-1; i >= 0; --i) {
-			Frame window = (Frame)openWindows.get(i);
+			Frame window = openWindows.get(i);
 			JMenuItem item = new JMenuItem(window.getTitle());
 			item.addActionListener(new MenuListener(window));
 			menu.add(item);
@@ -233,10 +308,8 @@ public class MDIApplication extends Application {
 		if (windowsMenus.size() > 0) {
 		
 			String title = window.getTitle();
-			for (Iterator i=windowsMenus.iterator(); i.hasNext();) {
-				SoftReference ref = (SoftReference)i.next();
-				JMenu menu = (JMenu)ref.get();
-				
+			for (Iterator<SoftReference<JMenu>> i=windowsMenus.iterator(); i.hasNext();) {
+				JMenu menu = i.next().get();
 				if (menu != null) {
 					JMenuItem item = new JMenuItem(title);
 					item.addActionListener(new MenuListener(window));
@@ -255,10 +328,8 @@ public class MDIApplication extends Application {
 	private static void removeMenuItem(int idx) {
 		if (windowsMenus.size() > 0) {
 		
-			for (Iterator i=windowsMenus.iterator(); i.hasNext();) {
-				SoftReference ref = (SoftReference)i.next();
-				JMenu menu = (JMenu)ref.get();
-				
+			for (Iterator<SoftReference<JMenu>> i=windowsMenus.iterator(); i.hasNext();) {
+				JMenu menu = i.next().get();
 				if (menu != null) {
 					menu.remove(idx);
 				} else {
@@ -279,10 +350,17 @@ public class MDIApplication extends Application {
 			theWindow = window;
 		}
 		public void actionPerformed( ActionEvent event ) {
-			theWindow.show();
+			theWindow.setVisible(true);
 		}
 	}
 	
+	/**
+	*  Method used to create an about menu item for use in this application.
+	*
+	*  @return A reference to the newly created about menu item or null if an item was not created.
+	**/
+	public AboutJMenuItem createAboutMenuItem() {	return null;	}
+
 	/**
 	*  Handle the user requesting a new document window.
 	*  If it is inappropriate for the application to create a new document
@@ -301,7 +379,7 @@ public class MDIApplication extends Application {
 	**/
 	public void handleClose( ActionEvent event ) {
 		if (openWindows.size() > 0) {
-			Frame window = (Frame)openWindows.peek();
+			Frame window = openWindows.peek();
 			window.dispatchEvent( new WindowEvent( window, WindowEvent.WINDOW_CLOSING ) );
 		}
 	}
@@ -322,39 +400,24 @@ public class MDIApplication extends Application {
 		if (quitList.size() > 0) {
 			quitFlag = true;
 			
-			//	Start a new thread to cycle through all the quit listeners and tell them a quit is pending.
-			//	The separate thread is required to prevent a hang in MacOS X.
-			Runnable runme = new Runnable() {
-				public void run() {
-		
-					// Loop over all the quit listeners, notifying them one at a time.
-					// When the last notification is made.  The application will quit.
-					int length = quitList.size();
-					QuitListener[] array = new QuitListener[length];
-					quitList.toArray(array);
-					for (int i=0; i < length; ++i) {
-						QuitListener next = array[i];
-						
-						//  Tell the listener that we are going to quit.
-						boolean cancel = next.quit();
-						if (cancel) {
-							quitFlag = false;
-							return;
-						}
-					}
-					
-					//  Once all the listeners have been notified, kill the JVM to quit the program.
-					System.exit(0);
+			// Loop over all the quit listeners, notifying them one at a time.
+			// When the last notification is made.  The application will quit.
+			QuitListener[] array = new QuitListener[quitList.size()];
+			quitList.toArray(array);
+			for (QuitListener next : array) {
+				
+				//  Tell the listener that we are going to quit.
+				boolean cancel = next.quit();
+				if (cancel) {
+					quitFlag = false;
+					return;
 				}
-			};
-			//	Run this thread on the Swing event dispach thread to prevent hangs.
-			SwingUtilities.invokeLater(runme);
-			
-		} else {
-			//  There are no quit listeners, so just kill the JVM to quit the program.
-			System.exit(0);
+			}
 		}
 		
+		//  Once all the listeners have been notified (or if there are none),
+		//	kill the JVM to quit the program.
+		System.exit(0);
 	}
 	
 }

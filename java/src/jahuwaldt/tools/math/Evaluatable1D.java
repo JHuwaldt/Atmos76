@@ -1,7 +1,7 @@
 /*
 *   Evaluatable1D  -- Defines a 1D function y=fn(x) and it's slope dy/dx=d_fn(x)/dx.
 *
-*   Copyright (C) 1999 - 2004 by Joseph A. Huwaldt.
+*   Copyright (C) 1999 - 2006 by Joseph A. Huwaldt.
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -35,7 +35,7 @@ package jahuwaldt.tools.math;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author   Joseph A. Huwaldt   Date:  October 7, 1998
-*  @version  July 11, 2000
+*  @version  July 22, 2006
 **/
 public abstract class Evaluatable1D {
 	private	double value0;
@@ -48,7 +48,7 @@ public abstract class Evaluatable1D {
 	*  @param   x  Independent parameter to the function.
 	*  @return  The function value at x.
 	**/
-	abstract public double function(double x);
+	abstract public double function(double x) throws RootException;
 	
 	
 	/**
@@ -59,9 +59,9 @@ public abstract class Evaluatable1D {
 	*  derivative, do nothing and Double.NaN is returned.
 	*
 	*  @param   x  Independent parameter to the function.
-	*  @return  The function value at x.
+	*  @return  The function value at x or Double.NaN if the derivative is not defined.
 	**/
-	public double derivative(double x) {
+	public double derivative(double x) throws RootException {
 		return Double.NaN;
 	}
 	

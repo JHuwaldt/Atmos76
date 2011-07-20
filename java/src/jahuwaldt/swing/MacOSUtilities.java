@@ -16,21 +16,21 @@ package jahuwaldt.swing;
 import java.io.*;
 import java.awt.Toolkit;
 import javax.swing.JFrame;
-import com.apple.mrj.*;
+
+import net.roydesign.mac.MRJAdapter;
 
 
 /**
 *  A set of utilities that are used by my programs when running
 *  under MacOS only.  These static methods provide Mac specific functionality
-*  and can only be compiled on a MacOS system, but all the methods in it
-*  can be called safely from any platform.  On non-Mac systems, the wost that
-*  will happen when calling these methods is nothing and sometimes appropriate
+*  but all the methods in it can be called safely from any platform.  On non-Mac systems,
+*  the wost that will happen when calling these methods is nothing and sometimes appropriate
 *  non-Mac behavior is provided.
 *
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author   Joseph A. Huwaldt   Date:  September 3, 2000
-*  @version  May 22, 2004
+*  @version  April 24, 2009
 **/
 public class MacOSUtilities {
 
@@ -69,10 +69,10 @@ public class MacOSUtilities {
 	**/
 	public static void copyCreatorType(File input, File output) throws IOException {
 		if (isMacOS()) {
-			MRJOSType creator = MRJFileUtils.getFileCreator( input );
-			MRJOSType type = MRJFileUtils.getFileType( input );
+			String creator = MRJAdapter.getFileCreator( input );
+			String type = MRJAdapter.getFileType( input );
 			
-			MRJFileUtils.setFileTypeAndCreator(output, type, creator);
+			MRJAdapter.setFileCreatorAndType(output, creator, type);
 		}
 	}
 	
@@ -85,9 +85,7 @@ public class MacOSUtilities {
 	**/
 	public static void setCreatorType(File file, String creator, String type) throws IOException {
 		if (isMacOS()) {
-			MRJOSType newCreator = new MRJOSType(creator);
-			MRJOSType newType = new MRJOSType(type);
-			MRJFileUtils.setFileTypeAndCreator(file, newType, newCreator);
+			MRJAdapter.setFileCreatorAndType(file, creator, type);
 		}
 	}
 	
@@ -112,7 +110,7 @@ public class MacOSUtilities {
 		
 		if (isMacOSX()) {
 			//	Ask MacOS X to locate the resource for us.
-			file = MRJFileUtils.getResource(resourceName);
+			file = MRJAdapter.getBundleResource(resourceName);
 			if (!file.exists())	throw new FileNotFoundException(file.getPath());
 		
 		} else if (isMacOSClassic()) {
@@ -195,7 +193,7 @@ public class MacOSUtilities {
 		
 		if (isMacOSX()) {
 			//	Ask MacOS X to locate the resource for us.
-			file = MRJFileUtils.getResource(resourceName, subDirName);
+			file = MRJAdapter.getBundleResource(resourceName, subDirName);
 			if (!file.exists())	throw new FileNotFoundException(file.getPath());
 		
 		} else if (isMacOSClassic()) {
@@ -275,7 +273,7 @@ public class MacOSUtilities {
 		if (isMacOS()) {
 			//  Ask MacOS where the preference file should be.
 			try {
-				File dir = MRJFileUtils.findFolder( MRJFileUtils.kPreferencesFolderType);
+				File dir = MRJAdapter.findFolder( MRJAdapter.kUserDomain, MRJAdapter.kPreferencesFolderType, true);
 				file = new File(dir, prefix + ".properties");
 			} catch (FileNotFoundException ignore) { }
 		}
