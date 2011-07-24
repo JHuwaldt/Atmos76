@@ -35,7 +35,7 @@ import jahuwaldt.js.ParamTools.*;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author  Joseph A. Huwaldt   Date: January 29, 1999
-*  @version July 23, 2011
+*  @version July 24, 2011
 **/
 public class Tfn_M_TT extends AbstractParamMethod<Temperature> implements AtmosSharedData {
 	
@@ -62,11 +62,11 @@ public class Tfn_M_TT extends AbstractParamMethod<Temperature> implements AtmosS
 	**/
 	public Parameter<Temperature> calc(Parameter[] inputs) {
 		double M = inputs[0].doubleValue(Dimensionless.UNIT);
-		double TT = inputs[1].getValue();
+		Parameter TT = inputs[1].to(Temperature.UNIT);
 		
-		double T = TT/(1 + 0.5*(GAMMA-1)*M*M);
+		Parameter T = TT.divide(1 + 0.5*(GAMMA-1)*M*M);
 		
-		return Parameter.valueOf(T, inputs[1].getUnit());
+		return T;
 	}
 
 }

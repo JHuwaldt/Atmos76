@@ -35,7 +35,7 @@ import jahuwaldt.js.ParamTools.*;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author   Joseph A. Huwaldt  Date: October 27, 1998
-*  @version  July 23, 2011
+*  @version  July 24, 2011
 **/
 public class Mfn_VC_delta extends AbstractParamMethod<Dimensionless> implements AtmosSharedData {
 	
@@ -66,7 +66,7 @@ public class Mfn_VC_delta extends AbstractParamMethod<Dimensionless> implements 
 		double delta = inputs[1].doubleValue(Dimensionless.UNIT);
 		double gam = GAMMA;
 		double gamR = gam/(gam-1.);
-		double a0 = atmosModel.a0();
+		double a0 = atmosModel.a0().doubleValue(Velocity.UNIT);
 		
 		double temp = 1. + (gam-1.)*0.5/(a0*a0)*VC*VC;
 		temp = ( Math.pow(temp, gamR) - 1. )/delta + 1.;

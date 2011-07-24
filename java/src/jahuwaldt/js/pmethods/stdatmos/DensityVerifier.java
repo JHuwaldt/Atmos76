@@ -25,6 +25,9 @@ import java.awt.Component;
 import javax.swing.*;
 
 import javax.measure.quantity.VolumetricDensity;
+import javax.measure.unit.SI;
+import javax.measure.unit.NonSI;
+
 import jahuwaldt.js.param.Parameter;
 import jahuwaldt.js.ParamTools.*;
 
@@ -40,6 +43,9 @@ import jahuwaldt.js.ParamTools.*;
 **/
 public class DensityVerifier implements ParamVerifier, AtmosSharedData {
 	
+	private static final Parameter<VolumetricDensity> MINRHO0 =
+			Parameter.valueOf(6.95553e-09, SI.KILOGRAM.divide(NonSI.LITER)).asType(VolumetricDensity.class);
+	
 	/**
 	*  Check to see if the input value is valid for this parameter.	</p>
 	*
@@ -54,17 +60,16 @@ public class DensityVerifier implements ParamVerifier, AtmosSharedData {
 	public Parameter check(Component root, Parameter value) {
 		Parameter output = value;
 		
-		double outValue = output.doubleValue(VolumetricDensity.UNIT);
-		if (outValue > atmosModel.RHO0()) {
-			output = Parameter.valueOf(atmosModel.RHO0(), VolumetricDensity.UNIT);
+		if (output.isGreaterThan(atmosModel.RHO0())) {
+			output = atmosModel.RHO0().to(value.getUnit());
 
 			JOptionPane.showMessageDialog ( root,
-									"Density can not be greater than " + output.to(value.getUnit()) + ".",
+									"Density can not be greater than " + output + ".",
 									"Out of Range",
 									JOptionPane.ERROR_MESSAGE );
 
-		} else if (outValue < 6.95553e-09F) {
-			output = Parameter.valueOf(6.95553e-09F, VolumetricDensity.UNIT);
+		} else if (output.isLessThan(MINRHO0)) {
+			output = MINRHO0;
 
 			JOptionPane.showMessageDialog ( root,
 									"Density can not be less than " + output.to(value.getUnit()) + ".",

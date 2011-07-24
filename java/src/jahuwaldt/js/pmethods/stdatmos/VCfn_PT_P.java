@@ -1,7 +1,7 @@
 /*
 *   VCfn_PT_P -- Calculates calibrated airspeed as a function of PT and P.
 *   
-*   Copyright (C) 1999 - 2011 by Joseph A. Huwaldt
+*   Copyright (C) 1998 - 2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -35,7 +35,7 @@ import jahuwaldt.js.ParamTools.*;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *	@author		Joseph A. Huwaldt	Date:	October 18, 1998
-*	@version	July 23, 2011
+*	@version	July 24, 2011
 **/
 public class VCfn_PT_P extends AbstractParamMethod<Velocity> implements AtmosSharedData {
 	
@@ -63,14 +63,13 @@ public class VCfn_PT_P extends AbstractParamMethod<Velocity> implements AtmosSha
 	public Parameter<Velocity> calc(Parameter[] inputs) {
 		double PT = inputs[0].doubleValue(Pressure.UNIT);
 		double P = inputs[1].doubleValue(Pressure.UNIT);
-		double a0 = atmosModel.a0();
-		double P0 = atmosModel.P0();
-		double gam = GAMMA;
+		double a0 = atmosModel.a0().doubleValue(Velocity.UNIT);
+		double P0 = atmosModel.P0().doubleValue(Pressure.UNIT);
 		
-		double temp = (PT - P)/P0 + 1.;
-		temp = Math.pow(temp, (gam-1.)/gam);
+		double temp = (PT - P)/P0 + 1;
+		temp = Math.pow(temp, (GAMMA-1)/GAMMA);
 		
-		double VC = Math.sqrt( 2.*a0*a0/(gam-1)*(temp - 1.) );
+		double VC = Math.sqrt( 2*a0*a0/(GAMMA-1)*(temp - 1) );
 		
 		return Parameter.valueOf(VC, Velocity.UNIT);
 	}

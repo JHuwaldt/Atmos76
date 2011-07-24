@@ -1,7 +1,7 @@
 /*
 *   qbarfn_VE -- Calculates dynamic pressure as a function of VE.
 *   
-*   Copyright (C) 1999 - 2011 by Joseph A. Huwaldt
+*   Copyright (C) 1998 - 2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -60,7 +60,7 @@ public class qbarfn_VE extends AbstractParamMethod<Pressure> implements AtmosSha
 	**/
 	public Parameter<Pressure> calc(Parameter[] inputs) {
 		Parameter<Velocity> VE = inputs[0];
-		Parameter<VolumetricDensity> rho0 = Parameter.valueOf(atmosModel.RHO0(), VolumetricDensity.UNIT);
+		Parameter<VolumetricDensity> rho0 = atmosModel.RHO0();
 		
 		Parameter qbar = rho0.times(VE.pow(2)).divide(2);
 		

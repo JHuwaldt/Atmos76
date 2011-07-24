@@ -23,6 +23,7 @@ package jahuwaldt.js.pmethods.stdatmos;
 
 import javax.measure.quantity.Velocity;
 import javax.measure.quantity.Pressure;
+import javax.measure.quantity.VolumetricDensity;
 
 import jahuwaldt.js.param.Parameter;
 import jahuwaldt.js.ParamTools.*;
@@ -34,7 +35,7 @@ import jahuwaldt.js.ParamTools.*;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author   Joseph A. Huwaldt   Date:  November 2, 1999
-*  @version  July 23, 2011
+*  @version  July 24, 2011
 **/
 public class VEfn_qbar extends AbstractParamMethod<Velocity> implements AtmosSharedData {
 	
@@ -58,7 +59,7 @@ public class VEfn_qbar extends AbstractParamMethod<Velocity> implements AtmosSha
 	**/
 	public Parameter<Velocity> calc(Parameter[] inputs) {
 		double qbar = inputs[0].doubleValue(Pressure.UNIT);		
-		double rho0 = atmosModel.RHO0();
+		double rho0 = atmosModel.RHO0().doubleValue(VolumetricDensity.UNIT);
 		
 		double VE = Math.sqrt(2*qbar/rho0);
 		

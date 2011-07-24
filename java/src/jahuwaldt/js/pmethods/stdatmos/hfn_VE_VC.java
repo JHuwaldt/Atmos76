@@ -1,7 +1,7 @@
 /*
 *   hfn_VE_VC -- Calculates altitude as a function of VE and VC.
 *   
-*   Copyright (C) 1999 - 2011 by Joseph A. Huwaldt
+*   Copyright (C) 1998 - 2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -23,7 +23,7 @@ package jahuwaldt.js.pmethods.stdatmos;
 
 import javax.measure.quantity.Dimensionless;
 import javax.measure.quantity.Length;
-import javax.measure.unit.SI;
+import javax.measure.quantity.Velocity;
 
 import jahuwaldt.js.param.Parameter;
 import jahuwaldt.js.ParamTools.*;
@@ -35,7 +35,7 @@ import jahuwaldt.tools.math.Evaluatable1D;
 *  Calculates the geometric altitude based on equivelent airspeed & calibrated airspeed.
 *
 *  @author   Joseph A. Huwaldt   Date:  October 28, 1998
-*  @version  July 20, 2011
+*  @version  July 24, 2011
 **/
 public class hfn_VE_VC extends AbstractParamMethod<Length> {
 	private static final DeltaDeltafnVEVC deltaDelta = new DeltaDeltafnVEVC();
@@ -64,14 +64,14 @@ public class hfn_VE_VC extends AbstractParamMethod<Length> {
 	*  @throws  RootException if there is a problem with the root solver.
 	**/
 	public Parameter<Length> calc(Parameter[] inputs) throws Exception {
-		double VE = inputs[0].doubleValue(SI.METERS_PER_SECOND);
-		double VC = inputs[1].doubleValue(SI.METERS_PER_SECOND);
+		double VE = inputs[0].doubleValue(Velocity.UNIT);
+		double VC = inputs[1].doubleValue(Velocity.UNIT);
 		
 		deltaDelta.VE = VE;
 		deltaDelta.VC = VC;
 		double h = Roots.findRoot1D( deltaDelta, 0., 86000., 0.1);
 		
-		return Parameter.valueOf(h, SI.METER);
+		return Parameter.valueOf(h, Length.UNIT);
 	}
 
     /**
@@ -92,20 +92,19 @@ public class hfn_VE_VC extends AbstractParamMethod<Length> {
         **/
         public double function(double h) {
 	
-            double	gam = GAMMA;
-            double	gamR = gam/(gam - 1.);
-            double	a02 = atmosModel.a0();
+            double	gamR = GAMMA/(GAMMA - 1);
+            double	a02 = atmosModel.a0().doubleValue(Velocity.UNIT);
             a02 *= a02;
             a02 = 0.5/a02;							//	= 1/(2*a0^2)
 		
-            atmosModel.setAltitude(h);
-            double delta1 = atmosModel.getPressureRatio();
+            atmosModel.setAltitude(Parameter.valueOf(h, Length.UNIT));
+            double delta1 = atmosModel.getPressureRatio().getValue();
 		
-            double temp = 1. + (gam - 1.)*a02*VC*VC;
-            temp = ( Math.pow(temp, gamR) - 1.)/delta1 + 1.;
-            temp = Math.pow(temp, 1./gamR) - 1.;
+            double temp = 1 + (GAMMA - 1)*a02*VC*VC;
+            temp = ( Math.pow(temp, gamR) - 1)/delta1 + 1;
+            temp = Math.pow(temp, 1/gamR) - 1;
 		
-            double delta2 = VE*VE*(gam-1.)*a02/temp;
+            double delta2 = VE*VE*(GAMMA-1)*a02/temp;
 		
             double del = delta2 - delta1;
 		

@@ -1,7 +1,7 @@
 /*
 *   hfn_theta -- Calculates altitude as a function of theta.
 *   
-*   Copyright (C) 1999 - 2011 by Joseph A. Huwaldt
+*   Copyright (C) 1998 - 2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -23,7 +23,6 @@ package jahuwaldt.js.pmethods.stdatmos;
 
 import javax.measure.quantity.Dimensionless;
 import javax.measure.quantity.Length;
-import javax.measure.unit.SI;
 
 import jahuwaldt.js.param.Parameter;
 import jahuwaldt.js.ParamTools.*;
@@ -41,7 +40,7 @@ import jahuwaldt.tools.math.Evaluatable1D;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author   Joseph A. Huwaldt   Date:  September 29, 1998
-*  @version  July 20, 2011
+*  @version  July 23, 2011
 **/
 public class hfn_theta extends AbstractParamMethod<Length> {
 	private static final DeltaThetaEval deltaTheta = new DeltaThetaEval();
@@ -75,7 +74,7 @@ public class hfn_theta extends AbstractParamMethod<Length> {
 			h = Roots.findRoot1D( deltaTheta, 0., 11000.0, 0.1);
 		}
 		
-		return Parameter.valueOf(h, SI.METER);
+		return Parameter.valueOf(h, Length.UNIT);
 	}
 
     /**
@@ -92,8 +91,9 @@ public class hfn_theta extends AbstractParamMethod<Length> {
         *  @return  The temperature ratio with altitude (theta) - target temperature ratio.
         **/
         public double function(double h) {
-            atmosModel.setAltitude(h);		//	Set altitude in meters.
-            double delta = atmosModel.getTemperatureRatio() - getInitialValue();
+            atmosModel.setAltitude(Parameter.valueOf(h, Length.UNIT));		//	Set altitude in meters.
+			double theta = atmosModel.getTemperatureRatio().getValue();
+            double delta = theta - getInitialValue();
             return delta;
         }
 	

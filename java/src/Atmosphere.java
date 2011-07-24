@@ -50,6 +50,7 @@ import javax.swing.border.EmptyBorder;
 import javax.swing.event.HyperlinkEvent;
 import javax.swing.event.HyperlinkListener;
 
+import javax.measure.quantity.Dimensionless;
 import javax.measure.unit.Unit;
 import javax.measure.converter.ConversionException;
 import javax.measure.unit.SI;
@@ -762,7 +763,7 @@ public class Atmosphere extends MDIApplication {
 			methodLst[1] = new thetafn_T("T");
 			methodLst[2] = new thetafn_a("a");
 			imgURL = getResource("thetaLabelImg");
-			aParam = new AutoParam("theta", imgURL, null, methodLst, pdb );
+			aParam = new AutoParam("theta", imgURL, Dimensionless.UNIT, methodLst, pdb );
 			aParam.setParamVerifier( new ThetaVerifier() );
 			aParam.setNumberFormat(ratioNF);
 			aParam.setHelp(helpIconURL, getHelp("theta.html"));
@@ -775,7 +776,7 @@ public class Atmosphere extends MDIApplication {
 			methodLst[1] = new deltafn_P("P");
 			methodLst[2] = new deltafn_VC_M("VC", "M");
 			imgURL = getResource("deltaLabelImg");
-			aParam = new AutoParam("delta", imgURL, null, methodLst, pdb );
+			aParam = new AutoParam("delta", imgURL, Dimensionless.UNIT, methodLst, pdb );
 			aParam.setParamVerifier( new DeltaVerifier() );
 			aParam.setNumberFormat(ratioNF);
 			aParam.setHelp(helpIconURL, getHelp("delta.html"));
@@ -788,7 +789,7 @@ public class Atmosphere extends MDIApplication {
 			methodLst[1] = new sigmafn_rho("rho");
 			methodLst[2] = new sigmafn_VE_VT("VE", "VT");
 			imgURL = getResource("sigmaLabelImg");
-			aParam = new AutoParam("sigma", imgURL, null, methodLst, pdb );
+			aParam = new AutoParam("sigma", imgURL, Dimensionless.UNIT, methodLst, pdb );
 			aParam.setParamVerifier( new SigmaVerifier() );
 			aParam.setNumberFormat(ratioNF);
 			aParam.setHelp(helpIconURL, getHelp("sigma.html"));
@@ -852,7 +853,7 @@ public class Atmosphere extends MDIApplication {
 			methodLst[3] = new Mfn_rhoT_rho("rhoT", "rho");
 			methodLst[4] = new Mfn_VC_delta("VC", "delta");
 			imgURL = getResource("machLabelImg");
-			aParam = new AutoParam("M", imgURL, null, methodLst, pdb );
+			aParam = new AutoParam("M", imgURL, Dimensionless.UNIT, methodLst, pdb );
 			aParam.setHelp(helpIconURL, getHelp("Mach.html"));
 			aParam.setDescription("Mach number (ratio of true airspeed to local speed of sound).");
 

@@ -1,7 +1,7 @@
 /*
 *   TTfn_M_T -- Calculates total temperature as a function of M and T.
 *   
-*   Copyright (C) 1999 - 2011 by Joseph A. Huwaldt
+*   Copyright (C) 1998 - 2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -35,7 +35,7 @@ import jahuwaldt.js.ParamTools.*;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author  Joseph A. Huwaldt   Date: October 24, 1998
-*  @version July 23, 2011
+*  @version July 24, 2011
 **/
 public class TTfn_M_T extends AbstractParamMethod<Temperature> implements AtmosSharedData {
 	
@@ -62,7 +62,7 @@ public class TTfn_M_T extends AbstractParamMethod<Temperature> implements AtmosS
 	**/
 	public Parameter<Temperature> calc(Parameter[] inputs) {
 		double M = inputs[0].doubleValue(Dimensionless.UNIT);
-		Parameter<Temperature> T = inputs[1];
+		Parameter<Temperature> T = inputs[1].to(Temperature.UNIT);
 		
 		Parameter<Temperature> TT = T.times(1 + 0.5*(GAMMA-1)*M*M);
 		

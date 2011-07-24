@@ -1,7 +1,7 @@
 /*
 *   deltafn_P -- Calculates pressure ratio as a function of P.
 *   
-*   Copyright (C) 1999 - 2011 by Joseph A. Huwaldt
+*   Copyright (C) 1998 - 2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -35,7 +35,7 @@ import jahuwaldt.js.ParamTools.*;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author   Joseph A. Huwaldt  Date: October 13, 1998
-*  @version  July 20, 2011
+*  @version  July 24, 2011
 **/
 public class deltafn_P extends AbstractParamMethod<Dimensionless> implements AtmosSharedData {
 	
@@ -59,11 +59,11 @@ public class deltafn_P extends AbstractParamMethod<Dimensionless> implements Atm
 	*  @return  Pressure ratio (P/Po).
 	**/
 	public Parameter<Dimensionless> calc(Parameter[] inputs) {
-		double P = inputs[0].doubleValue(Pressure.UNIT);
+		Parameter P = inputs[0];
 		
-		double delta = P/atmosModel.P0();
+		Parameter delta = P.divide(atmosModel.P0());
 		
-		return Parameter.valueOf(delta, Dimensionless.UNIT);
+		return delta;
 	}
 
 }

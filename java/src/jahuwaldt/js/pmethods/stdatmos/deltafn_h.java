@@ -1,7 +1,7 @@
 /*
 *   deltafn_h -- Calculates pressure ratio as a function of h.
 *   
-*   Copyright (C) 1999 - 2011 by Joseph A. Huwaldt
+*   Copyright (C) 1998 - 2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -58,13 +58,13 @@ public class deltafn_h extends AbstractParamMethod<Dimensionless> implements Atm
 	*  @return  Pressure ratio (P/Po).
 	**/
 	public Parameter<Dimensionless> calc(Parameter[] inputs) {
-		double h = inputs[0].doubleValue(SI.METER);
+		Parameter h = inputs[0];
 		
-		atmosModel.setAltitude(h);		//	Set altitude in meters.
+		atmosModel.setAltitude(h);		//	Set altitude
 		
-		double delta = atmosModel.getPressureRatio();
+		Parameter<Dimensionless> delta = atmosModel.getPressureRatio();
 		
-		return Parameter.valueOf(delta, Dimensionless.UNIT);
+		return delta;
 	}
 
 }

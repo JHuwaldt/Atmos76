@@ -1,7 +1,7 @@
 /*
 *   thetafn_h -- Calculates temperature ratio as a function of h.
 *   
-*   Copyright (C) 1999 - 2011 by Joseph A. Huwaldt
+*   Copyright (C) 1998 - 2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -34,7 +34,7 @@ import jahuwaldt.js.ParamTools.*;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author   Joseph A. Huwaldt   Date:  September 29, 1998
-*  @version  July 23, 2011
+*  @version  July 24, 2011
 **/
 public class thetafn_h extends AbstractParamMethod<Dimensionless> implements AtmosSharedData {
 	
@@ -58,13 +58,13 @@ public class thetafn_h extends AbstractParamMethod<Dimensionless> implements Atm
 	*  @return  Temperature ratio (T/To).
 	**/
 	public Parameter<Dimensionless> calc(Parameter[] inputs) {
-		double h = inputs[0].doubleValue(SI.METER);
+		Parameter h = inputs[0];
 		
-		atmosModel.setAltitude(h);		//	Set altitude in meters.
+		atmosModel.setAltitude(h);		//	Set altitude.
 		
-		double theta = atmosModel.getTemperatureRatio();
+		Parameter theta = atmosModel.getTemperatureRatio();
 		
-		return Parameter.valueOf(theta, Dimensionless.UNIT);
+		return theta;
 	}
 
 }

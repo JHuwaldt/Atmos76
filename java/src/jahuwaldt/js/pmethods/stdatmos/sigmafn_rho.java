@@ -1,7 +1,7 @@
 /*
 *   sigmafn_rho -- Calculates density ratio as a function of rho.
 *   
-*   Copyright (C) 1999 - 2011 by Joseph A. Huwaldt
+*   Copyright (C) 1998 - 2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -35,7 +35,7 @@ import jahuwaldt.js.ParamTools.*;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author   Joseph A. Huwaldt  Date: October 13, 1998
-*  @version  July 23, 2011
+*  @version  July 24, 2011
 **/
 public class sigmafn_rho extends AbstractParamMethod<Dimensionless> implements AtmosSharedData {
 	
@@ -59,11 +59,11 @@ public class sigmafn_rho extends AbstractParamMethod<Dimensionless> implements A
 	*  @return  Density ratio (rho/rho_o).
 	**/
 	public Parameter<Dimensionless> calc(Parameter[] inputs) {
-		double rho = inputs[0].doubleValue(VolumetricDensity.UNIT);
+		Parameter rho = inputs[0];
 		
-		double sigma = rho/atmosModel.RHO0();
+		Parameter sigma = rho.divide(atmosModel.RHO0());
 		
-		return Parameter.valueOf(sigma, Dimensionless.UNIT);
+		return sigma;
 	}
 
 }

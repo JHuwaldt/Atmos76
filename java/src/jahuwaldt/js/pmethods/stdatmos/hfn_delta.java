@@ -1,7 +1,7 @@
 /*
 *   hfn_delta -- Calculates altitude as a function of delta.
 *   
-*   Copyright (C) 1999 - 2011 by Joseph A. Huwaldt
+*   Copyright (C) 1998 - 2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -23,7 +23,6 @@ package jahuwaldt.js.pmethods.stdatmos;
 
 import javax.measure.quantity.Dimensionless;
 import javax.measure.quantity.Length;
-import javax.measure.unit.SI;
 
 import jahuwaldt.js.param.Parameter;
 import jahuwaldt.js.ParamTools.*;
@@ -37,7 +36,7 @@ import jahuwaldt.tools.math.Evaluatable1D;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author   Joseph A. Huwaldt   Date:  October 9, 1998
-*  @version  July 20, 2011
+*  @version  July 24, 2011
 **/
 public class hfn_delta extends AbstractParamMethod<Length> {
 	private static final DeltaDeltaEval deltaDelta = new DeltaDeltaEval();
@@ -71,7 +70,7 @@ public class hfn_delta extends AbstractParamMethod<Length> {
 			h = Roots.findRoot1D( deltaDelta, 0., 86000.0, 0.1);
 		}
 			
-		return Parameter.valueOf(h, SI.METER);
+		return Parameter.valueOf(h, Length.UNIT);
 	}
 
     /**
@@ -88,8 +87,9 @@ public class hfn_delta extends AbstractParamMethod<Length> {
         *  @return  The pressure ratio with altitude (delta) - target pressure ratio.
         **/
         public double function(double h) {
-            atmosModel.setAltitude(h);		//	Set altitude in meters.
-            double deltaD = atmosModel.getPressureRatio() - getInitialValue();
+            atmosModel.setAltitude(Parameter.valueOf(h, Length.UNIT));		//	Set altitude in meters.
+			double delta = atmosModel.getPressureRatio().getValue();
+            double deltaD = delta - getInitialValue();
             return deltaD;
         }
 	

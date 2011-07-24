@@ -1,7 +1,7 @@
 /*
 *   thetafn_a -- Calculates temperature ratio as a function of a.
 *   
-*   Copyright (C) 1999 - 2011 by Joseph A. Huwaldt
+*   Copyright (C) 1998 - 2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -22,7 +22,6 @@
 package jahuwaldt.js.pmethods.stdatmos;
 
 import javax.measure.quantity.Dimensionless;
-import javax.measure.quantity.Velocity;
 
 import jahuwaldt.js.param.Parameter;
 import jahuwaldt.js.ParamTools.*;
@@ -34,7 +33,7 @@ import jahuwaldt.js.ParamTools.*;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: October 13, 1998
-*  @version July 23, 2011
+*  @version July 24, 2011
 **/
 public class thetafn_a extends AbstractParamMethod<Dimensionless> implements AtmosSharedData {
 	
@@ -58,12 +57,12 @@ public class thetafn_a extends AbstractParamMethod<Dimensionless> implements Atm
 	*  @return  Temperature ratio (T/To).
 	**/
 	public Parameter<Dimensionless> calc(Parameter[] inputs) {
-		double a = inputs[0].doubleValue(Velocity.UNIT);
+		Parameter a = inputs[0];
 		
-		double temp = a/atmosModel.a0();
-		double theta = temp*temp;
+		Parameter temp = a.divide(atmosModel.a0());
+		Parameter theta = temp.times(temp);
 		
-		return Parameter.valueOf(theta, Dimensionless.UNIT);
+		return theta;
 	}
 
 }

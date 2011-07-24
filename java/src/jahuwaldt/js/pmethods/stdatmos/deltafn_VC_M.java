@@ -1,7 +1,7 @@
 /*
 *   deltafn_VC_M -- Calculates pressure ratio as a function of VC & M.
 *   
-*   Copyright (C) 1999 - 2011 by Joseph A. Huwaldt
+*   Copyright (C) 1998 - 2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -22,7 +22,7 @@
 package jahuwaldt.js.pmethods.stdatmos;
 
 import javax.measure.quantity.Dimensionless;
-import javax.measure.unit.SI;
+import javax.measure.quantity.Velocity;
 
 import jahuwaldt.js.param.Parameter;
 import jahuwaldt.js.ParamTools.*;
@@ -35,7 +35,7 @@ import jahuwaldt.js.ParamTools.*;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author   Joseph A. Huwaldt  Date: October 19, 1998
-*  @version  July 20, 2011
+*  @version  July 24, 2011
 **/
 public class deltafn_VC_M extends AbstractParamMethod<Dimensionless> implements AtmosSharedData {
 	
@@ -62,17 +62,16 @@ public class deltafn_VC_M extends AbstractParamMethod<Dimensionless> implements 
 	*  @return  Pressure ratio (P/Po).
 	**/
 	public Parameter<Dimensionless> calc(Parameter[] inputs) {
-		double VC = inputs[0].doubleValue(SI.METERS_PER_SECOND);
+		double VC = inputs[0].doubleValue(Velocity.UNIT);
 		double M = inputs[1].doubleValue(Dimensionless.UNIT);
 		
-		double a0 = atmosModel.a0();
-		double gam = GAMMA;
+		double a0 = atmosModel.a0().doubleValue(Velocity.UNIT);
 		
 		double VCr = VC/a0;
 		VCr *= VCr;							//	(VC/a0)^2
 		
-		double gamR = gam/(gam-1.);
-		double gam2 = 0.5*(gam-1.);
+		double gamR = GAMMA/(GAMMA-1);
+		double gam2 = 0.5*(GAMMA-1);
 		
 		double Num = Math.pow(1. + gam2*VCr, gamR) - 1F;
 		double Den = Math.pow(1. + gam2*M*M, gamR) - 1F;

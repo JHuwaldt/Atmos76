@@ -21,7 +21,6 @@
 **/
 package jahuwaldt.js.pmethods.stdatmos;
 
-import javax.measure.quantity.Dimensionless;
 import javax.measure.quantity.Pressure;
 
 import jahuwaldt.js.param.Parameter;
@@ -35,7 +34,7 @@ import jahuwaldt.js.ParamTools.*;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt  Date: October 13, 1998
-*  @version July 23, 2011
+*  @version July 24, 2011
 **/
 public class Pfn_delta extends AbstractParamMethod<Pressure> implements AtmosSharedData {
 	
@@ -56,14 +55,14 @@ public class Pfn_delta extends AbstractParamMethod<Pressure> implements AtmosSha
 	*
 	*  @param   inputs  Array of input parameters.
 	*                   [0=pressure ratio (delta)].
-	*  @return  Pressure (P) in N/m^2.
+	*  @return  Pressure (P).
 	**/
 	public Parameter<Pressure> calc(Parameter[] inputs) {
-		double delta = inputs[0].doubleValue(Dimensionless.UNIT);
+		Parameter delta = inputs[0];
 		
-		double pressure = atmosModel.P0()*delta;
+		Parameter pressure = atmosModel.P0().times(delta);
 		
-		return Parameter.valueOf(pressure, Pressure.UNIT);
+		return pressure;
 	}
 
 }

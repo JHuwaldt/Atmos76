@@ -1,7 +1,7 @@
 /*
 *   AtmosSharedData -- Interface that defines shared data objects used by many atmosphere param methods.
 *   
-*   Copyright (C) 1999 - 2011 by Joseph A. Huwaldt
+*   Copyright (C) 1998 - 2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -22,7 +22,7 @@
 package jahuwaldt.js.pmethods.stdatmos;
 
 
-import jahuwaldt.aero.*;
+import jahuwaldt.js.aero.*;
 
 
 /**
@@ -33,16 +33,14 @@ import jahuwaldt.aero.*;
 *  <p> Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author     Joseph A. Huwaldt   Date:  September 29, 1998
-*  @version    July 23, 2011
+*  @version    July 24, 2011
 **/
 public interface AtmosSharedData {
 
 	//	Our standard atmosphere model.
-	static final StdAtmos1976 atmosModel = new StdAtmos1976();
+	static final StdAtmos1976 atmosModel = StdAtmos1976.newInstance();
 	
 	// Specific heat ratio for air.
-	static final double GAMMA = 1.4F;
+	static final double GAMMA = 1.4;
 	
 }
-
-

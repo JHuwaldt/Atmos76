@@ -1,7 +1,7 @@
 /*
 *   hfn_VE_M -- Calculates altitude as a function of VE and M.
 *   
-*   Copyright (C) 1999 - 2011 by Joseph A. Huwaldt
+*   Copyright (C) 1998 - 2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -23,7 +23,7 @@ package jahuwaldt.js.pmethods.stdatmos;
 
 import javax.measure.quantity.Dimensionless;
 import javax.measure.quantity.Length;
-import javax.measure.unit.SI;
+import javax.measure.quantity.Velocity;
 
 import jahuwaldt.js.param.Parameter;
 import jahuwaldt.js.ParamTools.*;
@@ -38,7 +38,7 @@ import jahuwaldt.tools.math.Evaluatable1D;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author   Joseph A. Huwaldt  Date: October 24, 1998
-*  @version  July 20, 2011
+*  @version  July 24, 2011
 **/
 public class hfn_VE_M extends AbstractParamMethod<Length> implements AtmosSharedData {
 	private static final DeltaSigmaTheta deltaSigTheta = new DeltaSigmaTheta();
@@ -67,11 +67,12 @@ public class hfn_VE_M extends AbstractParamMethod<Length> implements AtmosShared
 	*  @throws  RootException if there is a problem with the root solver.
 	**/
 	public Parameter<Length> calc(Parameter[] inputs) throws Exception {
-		double VE = inputs[0].doubleValue(SI.METERS_PER_SECOND);
+		double VE = inputs[0].doubleValue(Velocity.UNIT);
 		double M = inputs[1].doubleValue(Dimensionless.UNIT);
 		double h = 86000;
+		double a0 = atmosModel.a0().doubleValue(Velocity.UNIT);
 		
-		double sigTheta0 = VE/M/atmosModel.a0();
+		double sigTheta0 = VE/M/a0;
 		sigTheta0 *= sigTheta0;		//	sigma*theta = (VE/M/a0)^2
 		
 		if (sigTheta0 > 5.67774e-06*0.648765 ) {
@@ -79,7 +80,7 @@ public class hfn_VE_M extends AbstractParamMethod<Length> implements AtmosShared
 			h = Roots.findRoot1D( deltaSigTheta, 0., 86000.0, 0.1);
 		}
 			
-		return Parameter.valueOf(h, SI.METER);
+		return Parameter.valueOf(h, Length.UNIT);
 	}
 
     /**
@@ -96,9 +97,9 @@ public class hfn_VE_M extends AbstractParamMethod<Length> implements AtmosShared
         *  @return  The sigma-theta factor at altitude - target sigma-theta factor.
         **/
         public double function(double h) {
-            atmosModel.setAltitude(h);		//	Set altitude in meters.
-            double sigma = atmosModel.getDensityRatio();
-            double theta = atmosModel.getTemperatureRatio();
+            atmosModel.setAltitude(Parameter.valueOf(h, Length.UNIT));		//	Set altitude in meters.
+            double sigma = atmosModel.getDensityRatio().getValue();
+            double theta = atmosModel.getTemperatureRatio().getValue();
             double del = sigma*theta - getInitialValue();
 		
             return del;

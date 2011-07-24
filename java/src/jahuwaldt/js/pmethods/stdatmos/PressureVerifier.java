@@ -1,7 +1,7 @@
 /*
 *   PressureVerifier -- Verifies that pressure inputs are reasonable.
 *   
-*   Copyright (C) 1999 - 2011 by Joseph A. Huwaldt
+*   Copyright (C) 1998 - 2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -37,9 +37,12 @@ import jahuwaldt.js.ParamTools.*;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author  Joseph A. Huwaldt  Date: October 13, 1998
-*  @version July 23, 2011
+*  @version July 24, 2011
 **/
 public class PressureVerifier implements ParamVerifier, AtmosSharedData {
+	
+	private static final Parameter<Pressure> MINP =
+				Parameter.valueOf(0.00779513, Pressure.UNIT);
 	
 	/**
 	*  Check to see if the input value is valid for this parameter.
@@ -55,18 +58,17 @@ public class PressureVerifier implements ParamVerifier, AtmosSharedData {
 	**/
 	public Parameter check(Component root, Parameter value) {
 		Parameter output = value;
-		double outValue = output.doubleValue(Pressure.UNIT);
 		
-		if (outValue > atmosModel.P0()) {
-			output = Parameter.valueOf(atmosModel.P0(), Pressure.UNIT).to(value.getUnit());
+		if (output.isGreaterThan(atmosModel.P0())) {
+			output = atmosModel.P0().to(value.getUnit());
 
 			JOptionPane.showMessageDialog ( root,
 									"Static pressure can not be greater than " + output + ".",
 									"Out of Range",
 									JOptionPane.ERROR_MESSAGE );
 		
-		} else if (outValue < 0.00779513) {
-			output = Parameter.valueOf(0.00779513, Pressure.UNIT).to(value.getUnit());
+		} else if (output.isLessThan(MINP)) {
+			output = MINP.to(value.getUnit());
 
 			JOptionPane.showMessageDialog ( root,
 									"Static pressure can not be less than " + output + ".",

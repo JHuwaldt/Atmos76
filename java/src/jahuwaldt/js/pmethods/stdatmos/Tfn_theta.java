@@ -1,7 +1,7 @@
 /*
 *   Tfn_theta -- Calculates static temperature as a function of theta.
 *   
-*   Copyright (C) 1999 - 2011 by Joseph A. Huwaldt
+*   Copyright (C) 1998 - 2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -21,7 +21,6 @@
 **/
 package jahuwaldt.js.pmethods.stdatmos;
 
-import javax.measure.quantity.Dimensionless;
 import javax.measure.quantity.Temperature;
 
 import jahuwaldt.js.param.Parameter;
@@ -35,7 +34,7 @@ import jahuwaldt.js.ParamTools.*;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author  Joseph A. Huwaldt  Date: October 13, 1998
-*  @version July 23, 2011
+*  @version July 24, 2011
 **/
 public class Tfn_theta extends AbstractParamMethod<Temperature> implements AtmosSharedData {
 	
@@ -59,11 +58,11 @@ public class Tfn_theta extends AbstractParamMethod<Temperature> implements Atmos
 	*  @return  Static temperature in units of Kelvins.
 	**/
 	public Parameter calc(Parameter[] inputs) {
-		double theta = inputs[0].doubleValue(Dimensionless.UNIT);
+		Parameter theta = inputs[0];
 		
-		double temp = atmosModel.T0()*theta;
+		Parameter temp = atmosModel.T0().times(theta);
 		
-		return Parameter.valueOf(temp, Temperature.UNIT);
+		return temp;
 	}
 
 }

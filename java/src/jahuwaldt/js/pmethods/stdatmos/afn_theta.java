@@ -1,7 +1,7 @@
 /*
 *   afn_theta -- Calculates speed of sound as a function of theta.
 *   
-*   Copyright (C) 1999 - 2011 by Joseph A. Huwaldt
+*   Copyright (C) 1998 - 2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -36,7 +36,7 @@ import jahuwaldt.js.ParamTools.*;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author  Joseph A. Huwaldt  Date: October 13, 1998
-*  @version July 20, 2011
+*  @version July 24, 2011
 **/
 public class afn_theta extends AbstractParamMethod<Velocity> implements AtmosSharedData {
 	
@@ -60,11 +60,11 @@ public class afn_theta extends AbstractParamMethod<Velocity> implements AtmosSha
 	*  @return  Speed of sound at altitude (a).
 	**/
 	public Parameter<Velocity> calc(Parameter[] inputs) {
-		double theta = inputs[0].doubleValue(Dimensionless.UNIT);
+		Parameter theta = inputs[0];
 		
-		double a = atmosModel.a0()*Math.sqrt(theta);
+		Parameter a = atmosModel.a0().times(theta.sqrt());			//	a = a0*sqrt(theta)
 		
-		return Parameter.valueOf(a, SI.METERS_PER_SECOND);
+		return a;
 	}
 
 }
