@@ -198,6 +198,7 @@ public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> impleme
 				theAutoParam.updateChildren();
 				
 			} catch (Exception err) {
+				err.printStackTrace();
 				JOptionPane.showMessageDialog ( this, "The value entered caused an error in calculating "
 								+ err.getMessage() + ".",
 								"Update Error",
