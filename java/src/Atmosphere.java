@@ -50,6 +50,12 @@ import javax.swing.border.EmptyBorder;
 import javax.swing.event.HyperlinkEvent;
 import javax.swing.event.HyperlinkListener;
 
+import javax.measure.unit.Unit;
+import javax.measure.converter.ConversionException;
+import javax.measure.unit.SI;
+import javax.measure.unit.NonSI;
+import javax.measure.quantity.*;
+
 import com.centerkey.utils.BareBonesBrowserLaunch;
 
 import net.roydesign.mac.MRJAdapter;
@@ -65,9 +71,8 @@ import jahuwaldt.util.ExponentialFormat;
 import jahuwaldt.util.BrowserHelp;
 import jahuwaldt.io.FileUtils;
 import jahuwaldt.io.JarUtils;
-import jahuwaldt.tools.units.*;
-import jahuwaldt.tools.ParamTools.*;
-import jahuwaldt.pmethods.stdatmos.*;
+import jahuwaldt.js.ParamTools.*;
+import jahuwaldt.js.pmethods.stdatmos.*;
 
 
 /**
@@ -76,7 +81,7 @@ import jahuwaldt.pmethods.stdatmos.*;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: September 29, 1998
-*  @version July 19, 2011
+*  @version July 24, 2011
 **/
 public class Atmosphere extends MDIApplication {
 	private static final short	WIN_WIDTH = 680;					//	Application frame width & height.
@@ -673,7 +678,6 @@ public class Atmosphere extends MDIApplication {
 		*  Initialize all the parameter objects used by this program.
 		**/
 		public void initParams() throws Exception {
-			URL docBase = AppUtilities.getDocumentBase();
 			ExponentialFormat   expNF = new ExponentialFormat();
 			DecimalFormat	densityNF = (DecimalFormat)NumberFormat.getInstance();
 			densityNF.setMaximumFractionDigits(8);
@@ -681,52 +685,52 @@ public class Atmosphere extends MDIApplication {
 			ratioNF.setMaximumFractionDigits(6);
 			
 			//  Create lists of units according to type.
-			Unit[] lengthUnits = new Unit[6];
-			lengthUnits[0] = Centimeters.getInstance();
-			lengthUnits[1] = Meters.getInstance();
-			lengthUnits[2] = Kilometers.getInstance();
-			lengthUnits[3] = Inches.getInstance();
-			lengthUnits[4] = Feet.getInstance();
-			lengthUnits[5] = StatuteMiles.getInstance();
+			Unit[] lengthUnits = {	NonSI.INCH,
+									NonSI.FOOT,
+									NonSI.MILE,
+									SI.CENTIMETER,
+									SI.METER,
+									SI.KILOMETER };
+			
+			Unit SLUG_PER_CUBIC_FOOT = NonSI.SLUG.divide(NonSI.FOOT.pow(3));
+			Unit[] densUnits = {	SI.GRAM.divide(SI.CENTIMETER.pow(3)),
+									SI.KILOGRAM.divide(SI.METER.pow(3)),
+									SLUG_PER_CUBIC_FOOT,
+									NonSI.POUND.divide(NonSI.INCH.pow(3)),
+									NonSI.POUND.divide(NonSI.FOOT.pow(3)) };
+			
+			Unit PSF = NonSI.POUND_FORCE.divide(NonSI.FOOT.pow(2));
+			Unit[] presUnits = {	SI.NEWTON.divide(SI.CENTIMETER.pow(2)),
+									SI.NEWTON.divide(SI.METER.pow(2)),
+									NonSI.BAR,
+									PSF,
+									NonSI.POUND_FORCE.divide(NonSI.INCH.pow(2)),
+									NonSI.ATMOSPHERE,
+									NonSI.MILLIMETER_OF_MERCURY,
+									NonSI.INCH_OF_MERCURY };
+			
+			Unit[] tempUnits = {	SI.KELVIN,
+									SI.CELSIUS,
+									NonSI.RANKINE,
+									NonSI.FAHRENHEIT };
 
-			Unit[] densUnits = new Unit[5];
-			densUnits[0] = GramsPerCentimeter3.getInstance();
-			densUnits[1] = KilogramsPerMeter3.getInstance();
-			densUnits[2] = SlugsPerFoot3.getInstance();
-			densUnits[3] = PoundsPerInch3.getInstance();
-			densUnits[4] = PoundsPerFoot3.getInstance();
-
-			Unit[] presUnits = new Unit[4];
-			presUnits[0] = NewtonsPerSqCentimeter.getInstance();
-			presUnits[1] = NewtonsPerSqMeter.getInstance();
-			presUnits[2] = PoundsForcePerSqFoot.getInstance();
-			presUnits[3] = PoundsForcePerSqInch.getInstance();
-
-			Unit[] tempUnits = new Unit[4];
-			tempUnits[0] = Kelvin.getInstance();
-			tempUnits[1] = DegCelsius.getInstance();
-			tempUnits[2] = DegRankine.getInstance();
-			tempUnits[3] = DegFarenheit.getInstance();
-
-			Unit[] spdUnits = new Unit[5];
-			spdUnits[0] = MetersPerSecond.getInstance();
-			spdUnits[1] = KilometersPerHour.getInstance();
-			spdUnits[2] = FeetPerSecond.getInstance();
-			spdUnits[3] = Knots.getInstance();
-			spdUnits[4] = MilesPerHour.getInstance();
-
-			Unit[] viscUnits = new Unit[4];
-			viscUnits[0] = Poise.getInstance();
-			viscUnits[1] = KilogramsPerMeterSecond.getInstance();
-			viscUnits[2] = PoundsPerFeetSecond.getInstance();
-			viscUnits[3] = PoundsForceSecPerSqFeet.getInstance();
-
-			Unit[] invLUnits = new Unit[4];
-			invLUnits[0] = InvCentimeters.getInstance();
-			invLUnits[1] = InvMeters.getInstance();
-			invLUnits[2] = InvInches.getInstance();
-			invLUnits[3] = InvFeet.getInstance();
-
+			Unit[] spdUnits = {		SI.METERS_PER_SECOND,
+									NonSI.KILOMETERS_PER_HOUR,
+									NonSI.FOOT.divide(SI.SECOND),
+									NonSI.KNOT,
+									NonSI.MILES_PER_HOUR };
+			
+			Unit POUND_PER_FOOTSECOND = NonSI.POUND.divide(NonSI.FOOT.times(SI.SECOND));
+			Unit[] viscUnits = {	NonSI.POISE,
+									SI.KILOGRAM.divide(SI.METER.times(SI.SECOND)),
+									POUND_PER_FOOTSECOND,
+									NonSI.POUND_FORCE.times(SI.SECOND).divide(NonSI.FOOT.pow(2)) };
+			
+			Unit[] invLUnits = {	SI.CENTIMETER.inverse(),
+									SI.METER.inverse(),
+									NonSI.INCH.inverse(),
+									NonSI.FOOT.inverse() };
+			
 
 		//	Get reference to the Help button image.
 			URL helpIconURL = getResource("helpIconImg");
@@ -742,13 +746,13 @@ public class Atmosphere extends MDIApplication {
 			methodLst[4] = new hfn_VE_VC("VE", "VC");
 			// Create the new parameter object.
 			URL imgURL = getResource("altLabelImg");
-			AutoParam aParam = new AutoParam("altitude", imgURL, Feet.getInstance(), methodLst, pdb );
+			AutoParam aParam = new AutoParam("altitude", imgURL, NonSI.FOOT, methodLst, pdb );
 			//	Add list of available units to the parameter.
 			aParam.setAvailUnits(lengthUnits);
 			//	Add a verifier method for this parameter.
 			aParam.setParamVerifier( new AltitudeVerifier() );
 			//	Add help information for this parameter.
-			aParam.addHelp(helpIconURL, getHelp("altitude.html"));
+			aParam.setHelp(helpIconURL, getHelp("altitude.html"));
 			aParam.setDescription("Geometric altitude above the Mean Sea Level.");
 			
 			
@@ -761,7 +765,7 @@ public class Atmosphere extends MDIApplication {
 			aParam = new AutoParam("theta", imgURL, null, methodLst, pdb );
 			aParam.setParamVerifier( new ThetaVerifier() );
 			aParam.setNumberFormat(ratioNF);
-			aParam.addHelp(helpIconURL, getHelp("theta.html"));
+			aParam.setHelp(helpIconURL, getHelp("theta.html"));
 			aParam.setDescription("Ratio of static temperature at altitude to that at sea level.");
 			
 
@@ -774,7 +778,7 @@ public class Atmosphere extends MDIApplication {
 			aParam = new AutoParam("delta", imgURL, null, methodLst, pdb );
 			aParam.setParamVerifier( new DeltaVerifier() );
 			aParam.setNumberFormat(ratioNF);
-			aParam.addHelp(helpIconURL, getHelp("delta.html"));
+			aParam.setHelp(helpIconURL, getHelp("delta.html"));
 			aParam.setDescription("Ratio of static pressure at altitude to that at sea level.");
 
 
@@ -787,7 +791,7 @@ public class Atmosphere extends MDIApplication {
 			aParam = new AutoParam("sigma", imgURL, null, methodLst, pdb );
 			aParam.setParamVerifier( new SigmaVerifier() );
 			aParam.setNumberFormat(ratioNF);
-			aParam.addHelp(helpIconURL, getHelp("sigma.html"));
+			aParam.setHelp(helpIconURL, getHelp("sigma.html"));
 			aParam.setDescription("Ratio of static density at altitude to that at sea level.");
 
 
@@ -796,11 +800,11 @@ public class Atmosphere extends MDIApplication {
 			methodLst[0] = new rhofn_sigma("sigma");
 			methodLst[1] = new rhofn_M_rhoT("M", "rhoT");
 			imgURL = getResource("rhoLabelImg");
-			aParam = new AutoParam("rho", imgURL, SlugsPerFoot3.getInstance(), methodLst, pdb );
+			aParam = new AutoParam("rho", imgURL, SLUG_PER_CUBIC_FOOT, methodLst, pdb );
 			aParam.setAvailUnits(densUnits);
 			aParam.setNumberFormat(densityNF);
 			aParam.setParamVerifier( new DensityVerifier() );
-			aParam.addHelp(helpIconURL, getHelp("rho.html"));
+			aParam.setHelp(helpIconURL, getHelp("rho.html"));
 			aParam.setDescription("Local static air density.");
 
 
@@ -809,10 +813,10 @@ public class Atmosphere extends MDIApplication {
 			methodLst[0] = new Pfn_delta("delta");
 			methodLst[1] = new Pfn_PT_M("PT", "M");
 			imgURL = getResource("PLabelImg");
-			aParam = new AutoParam("P", imgURL, PoundsForcePerSqFoot.getInstance(), methodLst, pdb );
+			aParam = new AutoParam("P", imgURL, PSF, methodLst, pdb );
 			aParam.setAvailUnits(presUnits);
 			aParam.setParamVerifier( new PressureVerifier() );
-			aParam.addHelp(helpIconURL, getHelp("P.html"));
+			aParam.setHelp(helpIconURL, getHelp("P.html"));
 			aParam.setDescription("Local static air pressure.");
 
 
@@ -821,10 +825,10 @@ public class Atmosphere extends MDIApplication {
 			methodLst[0] = new Tfn_theta("theta");
 			methodLst[1] = new Tfn_M_TT("M", "TT");
 			imgURL = getResource("TLabelImg");
-			aParam = new AutoParam("T", imgURL, DegFarenheit.getInstance(), methodLst, pdb );
+			aParam = new AutoParam("T", imgURL, NonSI.FAHRENHEIT, methodLst, pdb );
 			aParam.setAvailUnits(tempUnits);
 			aParam.setParamVerifier( new TemperatureVerifier() );
-			aParam.addHelp(helpIconURL, getHelp("T.html"));
+			aParam.setHelp(helpIconURL, getHelp("T.html"));
 			aParam.setDescription("Local static air temperature.");
 
 
@@ -833,10 +837,10 @@ public class Atmosphere extends MDIApplication {
 			methodLst[0] = new afn_theta("theta");
 			methodLst[1] = new afn_VT_M("VT", "M");
 			imgURL = getResource("aLabelImg");
-			aParam = new AutoParam("a", imgURL, Knots.getInstance(), methodLst, pdb );
+			aParam = new AutoParam("a", imgURL, NonSI.KNOT, methodLst, pdb );
 			aParam.setAvailUnits(spdUnits);
 			aParam.setParamVerifier( new SpeedOfSoundVerifier() );
-			aParam.addHelp(helpIconURL, getHelp("a.html"));
+			aParam.setHelp(helpIconURL, getHelp("a.html"));
 			aParam.setDescription("Local speed of sound.");
 
 
@@ -849,7 +853,7 @@ public class Atmosphere extends MDIApplication {
 			methodLst[4] = new Mfn_VC_delta("VC", "delta");
 			imgURL = getResource("machLabelImg");
 			aParam = new AutoParam("M", imgURL, null, methodLst, pdb );
-			aParam.addHelp(helpIconURL, getHelp("Mach.html"));
+			aParam.setHelp(helpIconURL, getHelp("Mach.html"));
 			aParam.setDescription("Mach number (ratio of true airspeed to local speed of sound).");
 
 
@@ -858,10 +862,10 @@ public class Atmosphere extends MDIApplication {
 			methodLst[0] = new VTfn_M_a("M", "a");
 			methodLst[1] = new VTfn_VE_sigma("VE", "sigma");
 			imgURL = getResource("VTLabelImg");
-			aParam = new AutoParam("VT", imgURL, Knots.getInstance(), methodLst, pdb );
+			aParam = new AutoParam("VT", imgURL, NonSI.KNOT, methodLst, pdb );
 			aParam.setAvailUnits(spdUnits);
 			aParam.setParamVerifier( new VTVerifier(pdb, "VC", "VE") );
-			aParam.addHelp(helpIconURL, getHelp("VT.html"));
+			aParam.setHelp(helpIconURL, getHelp("VT.html"));
 			aParam.setDescription("True airspeed (speed of air molecules past vehicle).");
 
 
@@ -870,77 +874,77 @@ public class Atmosphere extends MDIApplication {
 			methodLst[0] = new VEfn_VT_sigma("VT", "sigma");
 			methodLst[1] = new VEfn_qbar("qbar");
 			imgURL = getResource("VELabelImg");
-			aParam = new AutoParam("VE", imgURL, Knots.getInstance(), methodLst, pdb );
+			aParam = new AutoParam("VE", imgURL, NonSI.KNOT, methodLst, pdb );
 			aParam.setAvailUnits(spdUnits);
 			aParam.setParamVerifier( new VEVerifier(pdb, "VC", "VT") );
-			aParam.addHelp(helpIconURL, getHelp("VE.html"));
+			aParam.setHelp(helpIconURL, getHelp("VE.html"));
 			aParam.setDescription("Equivalent airspeed (speed at SL to get the same dynamic pressure).");
 
 
 		//	Calibrated airspeed parameter
 			ParamMethod method = new VCfn_PT_P("PT", "P");
 			imgURL = getResource("VCLabelImg");
-			aParam = new AutoParam("VC", imgURL, Knots.getInstance(), method, pdb );
+			aParam = new AutoParam("VC", imgURL, NonSI.KNOT, method, pdb );
 			aParam.setAvailUnits(spdUnits);
 			aParam.setParamVerifier( new VCVerifier(pdb, "VE", "VT") );
-			aParam.addHelp(helpIconURL, getHelp("VC.html"));
+			aParam.setHelp(helpIconURL, getHelp("VC.html"));
 			aParam.setDescription("Calibrated airspeed (as would be measured from a pitot tube airspeed sensor).");
 
 
 		//	Dynamic pressure parameter
 			method = new qbarfn_VE("VE");
 			imgURL = getResource("qbarLabelImg");
-			aParam = new AutoParam("qbar", imgURL, PoundsForcePerSqFoot.getInstance(), method, pdb);
+			aParam = new AutoParam("qbar", imgURL, PSF, method, pdb);
 			aParam.setAvailUnits(presUnits);
-			aParam.addHelp(helpIconURL, getHelp("qbar.html"));
+			aParam.setHelp(helpIconURL, getHelp("qbar.html"));
 			aParam.setDescription("Dynamic pressure.");
 
 
 		//	Total Pressure parameter
 			method = new PTfn_M_P("M", "P");
 			imgURL = getResource("PTLabelImg");
-			aParam = new AutoParam("PT", imgURL, PoundsForcePerSqFoot.getInstance(), method, pdb );
+			aParam = new AutoParam("PT", imgURL, PSF, method, pdb );
 			aParam.setAvailUnits(presUnits);
-			aParam.addHelp(helpIconURL, getHelp("PT.html"));
+			aParam.setHelp(helpIconURL, getHelp("PT.html"));
 			aParam.setDescription("Total or stagnation pressure.");
 
 
 		//	Total Temperature parameter
 			method = new TTfn_M_T("M", "T");
 			imgURL = getResource("TTLabelImg");
-			aParam = new AutoParam("TT", imgURL, DegFarenheit.getInstance(), method, pdb );
+			aParam = new AutoParam("TT", imgURL, NonSI.FAHRENHEIT, method, pdb );
 			aParam.setAvailUnits(tempUnits);
-			aParam.addHelp(helpIconURL, getHelp("TT.html"));
+			aParam.setHelp(helpIconURL, getHelp("TT.html"));
 			aParam.setDescription("Total or stagnation temperature.");
 
 
 		//	Total Density parameter
 			method = new rhoTfn_M_rho("M", "rho");
 			imgURL = getResource("rhoTLabelImg");
-			aParam = new AutoParam("rhoT", imgURL, SlugsPerFoot3.getInstance(), method, pdb );
+			aParam = new AutoParam("rhoT", imgURL, SLUG_PER_CUBIC_FOOT, method, pdb );
 			aParam.setAvailUnits(densUnits);
 			aParam.setNumberFormat(densityNF);
-			aParam.addHelp(helpIconURL, getHelp("rhoT.html"));
+			aParam.setHelp(helpIconURL, getHelp("rhoT.html"));
 			aParam.setDescription("Total or stagnation density.");
 
 
 		//	Dynamic Viscosity parameter
 			method = new mufn_theta("theta");
 			imgURL = getResource("muLabelImg");
-			aParam = new AutoParam("mu", imgURL, PoundsPerFeetSecond.getInstance(), method, pdb );
+			aParam = new AutoParam("mu", imgURL, POUND_PER_FOOTSECOND, method, pdb );
 			aParam.setAvailUnits(viscUnits);
 			aParam.setNumberFormat(expNF);
-			aParam.addHelp(helpIconURL, getHelp("mu.html"));
+			aParam.setHelp(helpIconURL, getHelp("mu.html"));
 			aParam.setDescription("Dynamic viscosity of the air.");
 
 
 		//	Reynolds number per unit length parameter
 			method = new RePerLfn_rho_VT_mu("rho", "VT", "mu");
 			imgURL = getResource("ReplLabelImg");
-			aParam = new AutoParam("Re/l", imgURL, InvFeet.getInstance(), method, pdb );
+			aParam = new AutoParam("Re/l", imgURL, NonSI.FOOT.inverse(), method, pdb );
 			aParam.setAvailUnits(invLUnits);
 			aParam.setNumberFormat(expNF);
-			aParam.addHelp(helpIconURL, getHelp("Repl.html"));
+			aParam.setHelp(helpIconURL, getHelp("Repl.html"));
 			aParam.setDescription("Reynolds number per unit length.");
 
 			//	Have each parameter link up with the parameters that it depends on.
@@ -1016,7 +1020,7 @@ public class Atmosphere extends MDIApplication {
 						String label = theParam.getLabel();
 					
 						//	Get the units for the parameter.
-						Unit unit = theParam.getUnits();
+						Unit unit = theParam.getUnit();
 					
 						//	Write out the parameter.
 						if (theParam.isManuallyInput())
@@ -1025,9 +1029,7 @@ public class Atmosphere extends MDIApplication {
 							out.write("        ");
 
 						out.write( addSpaces(16, label + " = ") );
-						out.write( formatNumber(16, nf, theParam.getValue()) );
-						if (unit != null)
-							out.write( " " + unit.getAbreviation() );
+						out.write( theParam.toString() );
 						out.newLine();
 
 					}
