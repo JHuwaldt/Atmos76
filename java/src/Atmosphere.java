@@ -555,7 +555,7 @@ public class Atmosphere extends MDIApplication {
 					_resBundle.getString("appModDate")), BorderLayout.NORTH);
 
 			//	Add the input parameters to be displayed to the window.
-			cp.add(new ParamDBInputPanel(pdb, pLabels, 3, _resBundle, null));
+			cp.add(new ParamDBInputPanel(pdb, pLabels, 3, _resBundle, null), BorderLayout.CENTER);
 
 			//  Size the window and position it.
 			AppUtilities.positionWindow( this, WIN_WIDTH, WIN_HEIGHT );
