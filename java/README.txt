@@ -1,0 +1,83 @@
+README for:  1976 Standard Atmosphere
+Written by:  Joseph A. Huwaldt <jhuwaldt@me.com>
+Version:  1.4.0
+Date:  July 24, 2011
+Web site:  http://homepage.mac.com/jhuwaldt/java/Applications/StdAtmosphere/StdAtmosphere.htmlWingGeometry.html
+
+
+This Java program models the 1976 ICAO Standard Atmosphere properties with an easy to use interface.  Simply type in the parameters that you know (such as altitude) with the appropriate units, and the other properties will be calculated automatically.  Parameters can be entered in any order.  As soon as enough information has been entered, the remaining parameters will be updated automatically.
+
+Installation Instructions:
+
+MacOS X:
+You should have received this application as a compressed disk image file (StdAtmosphere_#.#.#_MacOSX.dmg). This disk image file, when mounted (by double-clicking on it), should contain the application icon (Atmosphere), this read me file (README.txt), and some license related legalese.
+
+To install this program, simply drag the Atmosphere icon to a convenient location on your hard drive. In MacOS X this is usually the "Applications" directory, but you are free to put it anywhere you want.
+
+The application file should work properly on MacOS X 10.5 or later right out of the box. No additional software required.
+
+
+Windows:
+You will first have to make sure that you have the J2SE 1.5 or later installed on your computer.  If you do not, you can get it from:  http://java.sun.com
+
+You should have received this application as a ZIP archive file (StdAtmosphere_#.#.#_Windows.zip). Uncompress this archive.  It contains an double-clickable JAR file named "Atmosphere.jar", this read me file and some license information.
+
+To install this program, simply drag the Atmosphere.jar file to a convenient location on your hard drive.  It should work from anywhere.
+
+
+Linux (and many flavors of UNIX):
+You will first have to make sure that you have the J2SE 1.5 or later installed on your computer and on your search path.  If you do not, you can get it from:  http://java.sun.com
+
+You should have received this application as a compressed archive file (StdAtmosphere_#.#.#_Linux_and_Others.tgz). After decompressing this file using "tar -xvzf StdAtmosphere_#.#.#_Linux_and_Others.tgz", you will get a file named Atmosphere.jar, this read me file and some license information.  This is a "double-clickable" jar file, or you can run it from the command line using:
+
+java -jar Atmosphere.jar
+
+You may want to create a shell script to do this for you.
+
+
+Revision History:
+Version 1.4.0     24-JUL-2011
+This is a minor update that modernizes much of the code base, changes the package used for units, and fixes a number of user interface bugs.  This is also the first release that does not require an installer on Windows and Linux/UNIX.
+
+Version: 1.3.3    27-JAN-2008
+Fixed a bug with MacOS X 10.5 and picked up some minor improvements to underlying libraries.
+
+Version: 1.3.2    05-JUL-2005
+Updated to new versions of underlying libraries fixing some minor user interface glitches.  Added pop-up descriptions for each parameter.
+
+Version 1.3.1    22-MAY-2004
+Switched to a new installer program that will work under Windows XP.  No other significant changes.
+
+Version 1.3.0    01-MAY-2004
+No significant functional changes for Windows & Unix users.  Picked up new low level libraries that make the program better behaved on MacOS X.  It is now difficult to tell this program apart from a native MacOS X program.
+
+Version 1.2.0	20-OCT-2003
+Improved ability to find required image resources on various platforms.  Can now only enter numbers in text fields (text is validated as entered).  Picked up latest versions of underlying libraries with numerous small improvements.
+
+Version 1.1.5	22-MAY-2002
+Minor code cleanups in preparation for the 1st public release of the source code.
+
+Version 1.1.4
+Began tracking the revision history for this program. This release (1.1.4) fixed a bug with the "Clear" button not clearing everything. Also picks up new versions of some underlying libraries and adds support for MacOS X application bundles for resource storage.
+
+
+Legal Notice:
+1976 Standard Atmosphere is a program for calculating the properties of a 1976 ICAO Standard Atmosphere.
+Copyright (C) 1998-2006  Joseph A. Huwaldt
+
+This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with this program; if not, write to the Free Software Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA.  Or visit the Free Software Foundation's web site:
+    http://www.gnu.org/copyleft/gpl.html
+
+The source code for this program is available for download here:
+http://homepage.mac.com/jhuwaldt/java/Applications/StdAtmosphere/StdAtmosphere.htmlWingGeometry.html
+
+Feel free to contact me if you have any problems or questions about this program.
+
+Ad astra,
+
+Joseph A. Huwaldt
+jhuwaldt@me.com
