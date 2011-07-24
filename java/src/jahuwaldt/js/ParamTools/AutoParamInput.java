@@ -1,7 +1,7 @@
 /*
 *   AutoParamInput - Object used for entering AutoParam values using a text field.
 *
-*   Copyright (C) 1998-2009 by Joseph A. Huwaldt
+*   Copyright (C) 1998-2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -25,13 +25,21 @@ import java.awt.Font;
 import java.awt.event.ActionListener;
 import java.awt.event.ActionEvent;
 import java.awt.event.FocusEvent;
-import java.awt.event.FocusListener;
+import java.awt.event.FocusAdapter;
 import java.text.ParseException;
 import java.util.Observer;
 import java.util.Observable;
+import java.util.ArrayList;
+import java.util.List;
 import java.net.MalformedURLException;
 
 import javax.swing.*;
+import javax.swing.undo.UndoableEdit;
+import javax.swing.undo.AbstractUndoableEdit;
+import javax.swing.undo.CannotUndoException;
+import javax.swing.undo.CannotRedoException;
+import javax.swing.event.UndoableEditListener;
+import javax.swing.event.UndoableEditEvent;
 import javax.measure.unit.Unit;
 import javax.measure.quantity.Quantity;
 
@@ -47,11 +55,16 @@ import javax.measure.quantity.Quantity;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: January 13, 1998
-*  @version July 19, 2010
+*  @version July 24, 2011
 **/
 public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> implements Observer {
 
+	//	The manually input checkbox.
 	private JCheckBox _manInputCB;
+	
+	//	A list of edit listeners.
+	private final List<UndoableEditListener> _editListeners = new ArrayList();
+	
 	
 	/**
 	*  Constructs an AutoParamInput object using the given parameter.
@@ -133,6 +146,30 @@ public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> impleme
 	}
 
 	/**
+	*  Add a listener to be notified each time an edit is made on the user 
+	*  input in this panel.
+	**/
+	public synchronized void addUndoableEditListener(UndoableEditListener l) {
+		_editListeners.add(l);
+	}
+
+	/**
+	*  Remove a listener from this manager.
+	**/
+	public synchronized void removeUndoableEditListener(UndoableEditListener l) {
+		_editListeners.remove(l);
+	}
+
+	/**
+	*  Notifies all edit listeners that an edit has occured.
+	**/
+	protected void notifyEditListeners(UndoableEdit e) {
+		UndoableEditEvent ev = new UndoableEditEvent(this, e);
+		for (UndoableEditListener listener : _editListeners)
+			listener.undoableEditHappened(ev);
+	}
+	
+	/**
 	*  Defines a listener for our check box.
 	**/
 	private class CheckboxListener implements ActionListener {
@@ -140,6 +177,10 @@ public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> impleme
 		public  void actionPerformed( ActionEvent evt ) {
 			JCheckBox theCB = (JCheckBox)evt.getSource();
 			AutoParam theAutoParam = (AutoParam)_theParam;
+			
+			// Record the effect for undo/redo.
+			UndoableEdit edit = new AutoParamEdit(theAutoParam, theAutoParam.getValue(), theCB.isSelected(),
+								"change to the " + theAutoParam.getDescription());
 			
 			if ( !theCB.isSelected() ) {
 				try {
@@ -156,6 +197,9 @@ public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> impleme
 				//	The user want's this to be manually input.
 				theAutoParam.makeManuallyInput();
 			}
+			
+			// Notify the undo/redo listeners
+			notifyEditListeners(edit);
 		}
 	}
 	
@@ -189,6 +233,10 @@ public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> impleme
 			AutoParam theAutoParam = (AutoParam)_theParam;
 			
 			try {
+				// Record the effect for undo/redo.
+				UndoableEdit edit = new AutoParamEdit(theAutoParam, newValue, true,
+									"change to the " + theAutoParam.getDescription());
+				
 				_oldValue = newValue;
 				
 				//	Tell this parameter that it has been manually input.
@@ -196,6 +244,9 @@ public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> impleme
 				
 				//	Notify parameters that are dependent on this one that they need to update.
 				theAutoParam.updateChildren();
+				
+				// Notify the undo/redo listeners
+				notifyEditListeners(edit);
 				
 			} catch (Exception err) {
 				err.printStackTrace();
@@ -209,6 +260,65 @@ public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> impleme
 		}
 	}
 	
+	/**
+	*  Class used to record the changes made to the AutoParamInput state.
+	**/
+	private class AutoParamEdit extends AbstractUndoableEdit {
+		
+		private AutoParam _theParam;
+		private double _origValue, _newValue;
+		private String _presName;
+		private boolean _wasManuallyInput, _newManualInputFlag;
+		
+		public AutoParamEdit(AutoParam theParam, double newValue, boolean newManualInputFlag, String presentationName) {
+			_theParam = theParam;
+			_origValue = theParam.getValue();
+			_newValue = newValue;
+			_presName = presentationName;
+			_wasManuallyInput = theParam.isManuallyInput();
+			_newManualInputFlag = newManualInputFlag;
+		}
+		
+		public void undo() throws CannotUndoException {
+			super.undo();
+			if (_wasManuallyInput) {
+				_theParam.makeManuallyInput();
+				setParamValue(_origValue);
+			} else  {
+				_theParam.makeUndefined();
+				_theParam.makeAutoAndUpdate();
+			}
+			resetText();
+		}
+		
+		public void redo() throws CannotRedoException {
+			super.redo();
+			if (_newManualInputFlag) {
+				_theParam.makeManuallyInput();
+				setParamValue(_newValue);
+			} else {
+				_theParam.makeUndefined();
+				_theParam.makeAutoAndUpdate();
+			}
+			resetText();
+		}
+		
+		//	Set the parameter value and update it's children.
+		private void setParamValue(double newValue) {
+			if (Double.isNaN(newValue))
+				_theParam.makeUndefined();
+			else {
+				_theParam.setValue( newValue );
+			}
+			_theParam.updateChildren();
+		}
+
+		public String getPresentationName() {
+			return _presName;
+		}
+	}
+
+
 	private boolean _keyPressed=false;
 	/**
 	*  Defines a listener for our text field that is called whenever the user
@@ -228,9 +338,7 @@ public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> impleme
 	*  Defines a listener for our text field that is called whenever the
 	*  focus changes off a particular text field.
 	**/
-	private class TextFieldFocusL2 implements FocusListener {
-
-		public void focusGained( FocusEvent e ) { }
+	private class TextFieldFocusL2 extends FocusAdapter {
 
 		public void focusLost( FocusEvent e ) {
 			if (!_keyPressed)
