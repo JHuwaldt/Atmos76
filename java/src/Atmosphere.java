@@ -22,8 +22,6 @@ import java.awt.Dimension;
 import java.awt.Frame;
 import java.awt.Container;
 import java.awt.BorderLayout;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
 import java.awt.FileDialog;
 import java.awt.event.ActionListener;
 import java.awt.event.ActionEvent;
@@ -557,7 +555,7 @@ public class Atmosphere extends MDIApplication {
 					_resBundle.getString("appModDate")), BorderLayout.NORTH);
 
 			//	Add the input parameters to be displayed to the window.
-			cp.add(layoutOrderedParams(pdb, pLabels), BorderLayout.CENTER);
+			cp.add(new ParamDBInputPanel(pdb, pLabels, 3, _resBundle, null));
 
 			//  Size the window and position it.
 			AppUtilities.positionWindow( this, WIN_WIDTH, WIN_HEIGHT );
@@ -625,55 +623,6 @@ public class Atmosphere extends MDIApplication {
 			return infoRgnPanel;
 		}
 		
-		
-		/**
-		*  Lays out the selected parameters in the parameter database by
-		*  adding them as components in a grid bag layout to a new panel
-		*  and returning that panel.
-		*
-		*  @param  pdb      The parameter database being used by this
-		*                   program.
-		*  @param  pLabels  An list of string labels for the parameters that are
-		*                   to be displayed.
-		*  @return A panel containing all the parameter input boxes.
-		**/
-		private JPanel layoutOrderedParams(ParamDatabase pdb, List<String> pLabels) throws MalformedURLException {
-			int columns = 3;
-			int xPos=0, yPos=0;
-			
-			//	Set up for grid layout.
-			GridBagConstraints constraints = new GridBagConstraints();
-			GridBagLayout gridbag = new GridBagLayout();
-			JPanel panel = new JPanel(gridbag);
-			
-			//	Loop over elements in database, placing each one in this container.
-			for (String label : pLabels) {
-				AppUtilities.buildConstraints(constraints, xPos,yPos, 1,1, 100/columns, 10);
-				constraints.fill = GridBagConstraints.BOTH;		//	How the component should fill cell.
-				constraints.anchor = GridBagConstraints.CENTER;	//	Justification in cell
-				
-				//	Get the next element from database.
-				AutoParam theParam = (AutoParam)pdb.get(label);
-				
-				if (theParam == null)
-					throw new NullPointerException(_resBundle.getString("paramNotFoundMsg1") + " " + label
-								+ " " + _resBundle.getString("paramNotFoundMsg2"));
-					
-				//	Create text field for inputing this parameter's value.
-				AutoParamInput thePI = new AutoParamInput( theParam );
-				gridbag.setConstraints(thePI, constraints);
-				panel.add(thePI);
-				
-				++xPos;
-				if (xPos >= columns) {
-					xPos = 0;
-					++yPos;
-				}
-			}
-			
-			return panel;
-		}
-
 		
 		/**
 		*  Initialize all the parameter objects used by this program.
