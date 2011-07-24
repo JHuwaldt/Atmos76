@@ -1,7 +1,7 @@
 /*
 *   ParamInput - Panel used for entering Param values using a text field.
 *
-*   Copyright (C) 1997-2009 by Joseph A. Huwaldt
+*   Copyright (C) 1997-2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -30,6 +30,7 @@ import java.awt.event.ActionListener;
 import java.awt.event.ActionEvent;
 import java.awt.event.FocusEvent;
 import java.awt.event.FocusListener;
+import java.awt.event.FocusAdapter;
 import java.text.NumberFormat;
 import java.text.DecimalFormat;
 import java.text.ParseException;
@@ -52,7 +53,7 @@ import jahuwaldt.js.param.Parameter;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author  Joseph A. Huwaldt   Date: November 23, 1997
-*  @version July 19, 2010
+*  @version July 24, 2011
 **/
 public class ParamInput<Q extends Quantity> extends JPanel {
 
@@ -359,9 +360,7 @@ public class ParamInput<Q extends Quantity> extends JPanel {
 	*  Defines a listener for our text field that is called whenever the
 	*  focus changes off a particular text field.
 	**/
-	protected class TextFieldFocusL implements FocusListener {
-
-		public void focusGained( FocusEvent e ) { }
+	protected class TextFieldFocusL extends FocusAdapter {
 
 		public void focusLost( FocusEvent e ) {
 			ParamInput.this.getInput();
