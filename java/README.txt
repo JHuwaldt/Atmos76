@@ -1,7 +1,7 @@
 README for:  1976 Standard Atmosphere
-Written by:  Joseph A. Huwaldt <jhuwaldt@me.com>
+Written by:  Joseph A. Huwaldt <jbhuw@me.com>
 Version:  1.4.0
-Date:  July 24, 2011
+Date:  July 30, 2011
 Web site:  http://homepage.mac.com/jhuwaldt/java/Applications/StdAtmosphere/StdAtmosphere.htmlWingGeometry.html
 
 
@@ -36,7 +36,7 @@ You may want to create a shell script to do this for you.
 
 
 Revision History:
-Version 1.4.0     24-JUL-2011
+Version 1.4.0     30-JUL-2011
 This is a minor update that modernizes much of the code base, changes the package used for units, and fixes a number of user interface bugs.  This is also the first release that does not require an installer on Windows and Linux/UNIX.
 
 Version: 1.3.3    27-JAN-2008
@@ -80,4 +80,4 @@ Feel free to contact me if you have any problems or questions about this program
 Ad astra,
 
 Joseph A. Huwaldt
-jhuwaldt@me.com
+jbhuw@me.com
