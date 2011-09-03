@@ -61,5 +61,5 @@ cp -r dist/Atmosphere.app $DEST_DIR/.
 cp README.txt $DEST_DIR/.
 hdiutil create dist/StdAtmosphere_tmp.dmg -srcfolder $DEST_DIR -fs HFS+ -format UDRW -volname "1976 Std. Atmosphere" -ov 
 # hdiutil convert dist/StdAtmosphere_tmp.dmg -format UDBZ -o dist/$DEST_FILE_PFX.dmg
-# rm dist/Atmosphere_tmp.dmg
+# rm dist/StdAtmosphere_tmp.dmg
 
