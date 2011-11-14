@@ -28,14 +28,14 @@ import javax.measure.quantity.Velocity;
 import jahuwaldt.js.param.Parameter;
 import jahuwaldt.js.ParamTools.*;
 import jahuwaldt.tools.math.Roots;
-import jahuwaldt.tools.math.Evaluatable1D;
+import jahuwaldt.tools.math.AbstractEvaluatable1D;
 
 
 /**
 *  Calculates the geometric altitude based on equivelent airspeed & calibrated airspeed.
 *
 *  @author   Joseph A. Huwaldt   Date:  October 28, 1998
-*  @version  July 24, 2011
+*  @version  November 13, 2011
 **/
 public class hfn_VE_VC extends AbstractParamMethod<Length> {
 	private static final DeltaDeltafnVEVC deltaDelta = new DeltaDeltafnVEVC();
@@ -79,7 +79,7 @@ public class hfn_VE_VC extends AbstractParamMethod<Length> {
     *  at altitude.  This class' methods are called from the
     *  altitude root-finder.
     **/
-    private static class DeltaDeltafnVEVC extends Evaluatable1D implements AtmosSharedData {
+    private static class DeltaDeltafnVEVC extends AbstractEvaluatable1D implements AtmosSharedData {
         double	VE;
         double	VC;
 	

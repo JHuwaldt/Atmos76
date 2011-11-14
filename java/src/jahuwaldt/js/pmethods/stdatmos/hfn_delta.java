@@ -27,7 +27,7 @@ import javax.measure.quantity.Length;
 import jahuwaldt.js.param.Parameter;
 import jahuwaldt.js.ParamTools.*;
 import jahuwaldt.tools.math.Roots;
-import jahuwaldt.tools.math.Evaluatable1D;
+import jahuwaldt.tools.math.AbstractEvaluatable1D;
 
 
 /**
@@ -36,7 +36,7 @@ import jahuwaldt.tools.math.Evaluatable1D;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author   Joseph A. Huwaldt   Date:  October 9, 1998
-*  @version  July 24, 2011
+*  @version  November 13, 2011
 **/
 public class hfn_delta extends AbstractParamMethod<Length> {
 	private static final DeltaDeltaEval deltaDelta = new DeltaDeltaEval();
@@ -77,7 +77,7 @@ public class hfn_delta extends AbstractParamMethod<Length> {
     *  Calculates the delta-pressure ratio based on geometric altitude.
     *  This class' methods are called from the altitude root-finder.
     **/
-    private static class DeltaDeltaEval extends Evaluatable1D implements AtmosSharedData {
+    private static class DeltaDeltaEval extends AbstractEvaluatable1D implements AtmosSharedData {
 	
         /**
         *  Calculates the difference between the initial delta
