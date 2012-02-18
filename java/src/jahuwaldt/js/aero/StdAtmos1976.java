@@ -49,7 +49,7 @@ import jahuwaldt.tools.math.MathTools;
  *  <p>  Modified by:  Joseph A. Huwaldt  </p>
  *
  *  @author  Joseph A. Huwaldt  Date:	September 27, 1998
- *  @version February 14, 2012
+ *  @version February 18, 2012
  **/
 @SuppressWarnings("serial")
 public class StdAtmos1976 extends StdAtmos {
@@ -773,7 +773,7 @@ public class StdAtmos1976 extends StdAtmos {
 	private static final Parameter<Velocity> ka0 = Parameter.valueOf(csr, NonSI.FEET_PER_SECOND);
 	
 	private static final Parameter<Length> MINALT = Parameter.ZERO_LENGTH;
-	private static final Parameter<Length> MAXALT = Parameter.valueOf(Double.POSITIVE_INFINITY, SI.KILOMETER);
+	private static final Parameter<Length> MAXALT = Parameter.valueOf(1000, SI.KILOMETER);
 	
 	//-----------------------------------------------------------------------------------
 	/**
@@ -917,10 +917,8 @@ public class StdAtmos1976 extends StdAtmos {
 		//	z is the geometric altitude in meters.
 		double z = _alt.doubleValue(SI.METER);
 		
-		double zft = z/conv1;		//	Convert input altitude from meters to feet.
-		
-		if (zft >= 3280839.9) {
-			//	For z greater than 3280839.9 ft, define output values equal to those at that altitude.
+		if (z >= 1000000) {
+			//	For z greater than 3280839.9 ft (1,000,000 m), define output values equal to those at that altitude.
 			theta = anshgh[2]*1.8/tempr;
 			delta = anshgh[1]/presr;
 			sigma = anshgh[0]/densr;
@@ -1066,6 +1064,7 @@ public class StdAtmos1976 extends StdAtmos {
 		double pin = p*conv2*conv4;
 		rho = rho*conv3;
 		
+		double zft = z/conv1;		//	Convert input altitude from meters to feet.
 		if (zft <= 282000)
 			cs = cs/conv1;
 		else
@@ -1085,6 +1084,7 @@ public class StdAtmos1976 extends StdAtmos {
 	}
 	
 	
+	private int _ipt = 0;
 	/**
 	 * Subroutine iuni uses first or second order Lagrangian interpolation to estimate the values
 	 * of a set of functions at a point x0.  iuni uses one independent variable table and a dependent
@@ -1105,7 +1105,7 @@ public class StdAtmos1976 extends StdAtmos {
 	 * @param x0	The input point at which interpolation will be performed.
 	 * @return 		The estimated value of the function at x0.
 	 */
-	private static double iuni(double[] X, double[] Y, int iorder, double x0) {
+	private double iuni(double[] X, double[] Y, int iorder, double x0) {
 		int N = X.length;
 		int nm1 = N - 1;
 		
@@ -1132,25 +1132,29 @@ public class StdAtmos1976 extends StdAtmos {
 			}
 		}
 		
-		int ipt = 0;
 		int in = 1;
+		int ipt = _ipt;
 		if ( delx*(x0-X[ipt]) < 0)
 			in = -1;
 		do {
 			double p = X[ipt] - x0;
 			double tmp = p*(X[ipt+1]-x0);
-			if (abs(tmp) <= MathTools.EPS) {		//	p*(X[ipt+1]-x0) == 0
-				if ( p != 0 )	++ipt;
-				return Y[ipt];
+			if (abs(tmp) <= MathTools.EPS) {		//	p*(X[_ipt+1]-x0) == 0
+				if ( p != 0 )	++_ipt;
+				return Y[_ipt];
 			}
 			if (tmp < 0)
 				break;
 			
 			// Test to see if it is necessary to extrapolate
-			ipt += in;
+			_ipt += in;
+			ipt = _ipt;
+			//	if (ipt > -1 && ipt < nm1) continue;
+			//	else { .. }
 			if ( ipt <= -1 || ipt >= nm1 ) {
 				// Test for order of interpolation
-				ipt -= in;
+				_ipt -= in;
+				ipt = _ipt;
 				break;
 			}
 		} while (true);
@@ -1160,16 +1164,16 @@ public class StdAtmos1976 extends StdAtmos {
 			// First order interpolation
 			y0 = Y[ipt] + ((Y[ipt+1]-Y[ipt])*(x0-X[ipt]))/(X[ipt+1]-X[ipt]);
 			
-		} else if (N == 2) {
-			throw new IllegalArgumentException("Insufficient points were supplied for second order interpolation.");
-			
 		} else {
 			// Second order interpolation
+			if (N == 2)
+				throw new IllegalArgumentException("Insufficient points were supplied for second order interpolation.");
+			
 			// Choosing a third point so as to minimize the distance between
 			// the three points used to interpolate.
 			int l = ipt;
-			if ( ipt == nm1 || delx*(x0-X[ipt-1]) < delx*(X[ipt+2]-x0) )
-				l = ipt - 1;
+			if ( ipt > 0 && (ipt == nm1-1 || delx*(x0-X[ipt-1]) < delx*(X[ipt+2]-x0)) )
+				--l;
 			double v1 = X[l] - x0;
 			double v2 = X[l+1] - x0;
 			double v3 = X[l+2] - x0;
