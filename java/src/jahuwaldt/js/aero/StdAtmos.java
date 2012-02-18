@@ -1,7 +1,7 @@
 /*
 *   StdAtmos -- Abstract class providing interface for standard atmosphere models.
 *   
-*   Copyright (C) 1998-2011 by Joseph A. Huwaldt
+*   Copyright (C) 1998-2012 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -48,22 +48,37 @@ import jahuwaldt.js.param.Parameter;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author  Joseph A. Huwaldt  Date:	September 27, 1998
-*  @version July 24, 2011
+*  @version February 14, 2012
 **/
+@SuppressWarnings("serial")
 public abstract class StdAtmos implements Realtime, XMLSerializable {
 
-	//	The current geometric altitude in meters.
+	/**
+	* The current geometric altitude in meters.
+	*/
 	protected  Parameter<Length> _alt = Parameter.ZERO_LENGTH;
 
-	//	The density at altitude / sea-level standard density.
+	/**
+	* The density at altitude / sea-level standard density.
+	*/
 	protected  Parameter<Dimensionless> _sigma = Parameter.ONE;
 
-	//	The pressure at altitude / sea-level standard pressure.
+	/**
+	* The pressure at altitude / sea-level standard pressure.
+	*/
 	protected  Parameter<Dimensionless> _delta = Parameter.ONE;
 
-	//	The temp. at altitude / sea-level standard temperature.
+	/**
+	* The temp. at altitude / sea-level standard temperature.
+	*/
 	protected  Parameter<Dimensionless> _theta = Parameter.ONE;
 
+	/**
+	* The speed-of-sound at altitude / sea-level standard speed-of-sound.
+	*/
+	protected  Parameter<Dimensionless> _cs = Parameter.ONE;
+    
+    
 	//-----------------------------------------------------------------------------------
 	/**
 	*  Get geometric altitude currently being used for standard
@@ -107,6 +122,16 @@ public abstract class StdAtmos implements Realtime, XMLSerializable {
 	}
 
 	/**
+	 *  Get the speed of sound at altitude divided by the sea-level
+	 *  standard speed of sound.
+	 *
+	 *  @return Returns the speed of sound ratio at altitude.
+	 **/
+	public final Parameter<Dimensionless> getSpeedOfSoundRatio() {
+		return _cs;
+	}
+	
+	/**
 	*  Get the static air temperature at altitude.
 	*
 	*  @return Returns the static air temperature at altitude.
@@ -139,7 +164,7 @@ public abstract class StdAtmos implements Realtime, XMLSerializable {
 	*  @return Returns the speed of sound at altitude.
 	**/
 	public final Parameter<Velocity> getSpeedOfSound() {
-		return a0().times( _theta.sqrt() ).asType(Velocity.class);
+		return a0().times( _cs ).asType(Velocity.class);
 	}
 	
 	/**
@@ -191,6 +216,8 @@ public abstract class StdAtmos implements Realtime, XMLSerializable {
 		tmp.append( _delta.toText() );
 		tmp.append(", TemperatureR = ");
 		tmp.append( _theta.toText() );
+		tmp.append(", aR = ");
+		tmp.append( _cs.toText() );
 		tmp.append(" }");
 		Text txt = tmp.toText();
 		TextBuilder.recycle(tmp);
