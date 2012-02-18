@@ -41,6 +41,8 @@
 	<target name="jar" depends="compile" description="Build jar">
 		<mkdir dir="${jars}"/>
 		<jar jarfile="${jars}/${ant.project.name}.jar" basedir="${bin}" manifest="${resources}/Manifest" duplicate="preserve">
+			<!-- Merge library jars into final jar file -->
+			<zipgroupfileset refid="lib.jars"/>
 			<!-- Inject resources -->
 			<fileset dir="${resources}/"
 				excludes="${resources}/Manifest"
@@ -48,8 +50,6 @@
 			<fileset dir="${src}/"
 				excludes="*/.java"
 			/>
-			<!-- Merge library jars into final jar file -->
-			<zipgroupfileset refid="lib.jars"/>
 		</jar>
 	</target>
 	
@@ -82,16 +82,16 @@
 		</copy>
 		<!-- copy the icon -->
 		<copy file="${resources_macosx}/${ant.project.name}.icns" toDir="${application.resources}"/>
-		<!-- Copy jars -->
+	</target>
+
+	<!-- Install target, for building the actual product -->
+	<target name="install" description="Create application" depends="package">
+		<!-- Copy jar file to the application directory -->
 		<copy toDir="${dist}">
 			<fileset dir="${jars}">
 				<include name="*.jar"/>
 			</fileset>			
 		</copy>
-	</target>
-
-	<!-- Install target, for building the actual product -->
-	<target name="install" description="Create application" depends="package">
 	</target>
 
     <target name="run" depends="install" description="Run the double-clickable application">
@@ -101,9 +101,12 @@
         </exec>
     </target>
     
-    <target name="clean" description="Remove build and dist directories">
+    <target name="clean" description="Remove build directories">
 		<delete dir="${bin}"/>
 		<delete dir="${jars}"/>
-		<delete dir="${dist}"/>
+		<delete dir="${dist}/${ant.project.name}.app"/>
+		<delete includeemptydirs="true">
+			<fileset dir="${dist}" includes="*.jar" />
+		</delete>
 	</target>
 </project>
