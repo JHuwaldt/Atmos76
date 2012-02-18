@@ -1,7 +1,7 @@
 /*
 *   AltitudeVerifier -- Verifies that altitude inputs are reasonable.
 *   
-*   Copyright (C) 1999 - 2011 by Joseph A. Huwaldt
+*   Copyright (C) 1999 - 2012 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -35,9 +35,9 @@ import jahuwaldt.js.ParamTools.*;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author   Joseph A. Huwaldt   Date:  September 30, 1998
-*  @version  July 19, 2011
+*  @version  February 15, 2012
 **/
-public class AltitudeVerifier implements ParamVerifier {
+public class AltitudeVerifier implements ParamVerifier, AtmosSharedData {
 	
 	/**
 	*  Check to see if the input value is valid for this parameter.
@@ -53,20 +53,20 @@ public class AltitudeVerifier implements ParamVerifier {
 	public Parameter check(Component root, Parameter value) {
 		Parameter outValue = value;
 		
-		if (outValue.getValue() < 0) {
-			outValue = Parameter.valueOf(0, value.getUnit());
+		if (outValue.isLessThan(atmosModel.minAltitude())) {
+			outValue = atmosModel.minAltitude().to(value.getUnit());
 			
 			JOptionPane.showMessageDialog ( root,
-                                "Altitude must be positive (but less than " +
-									Parameter.valueOf(86000, SI.METER).to(value.getUnit()) + ").",
+                                "Altitude must be at greater than or equal to " + outValue + ".",
 								"Out of Range",
 								JOptionPane.ERROR_MESSAGE );
 
-		} else if (outValue.doubleValue(SI.METER) > 86000) {
-			outValue = Parameter.valueOf(86000, SI.METER);
+		} else if (outValue.isGreaterThan(atmosModel.maxAltitude())) {
+			outValue = atmosModel.maxAltitude().to(value.getUnit());
 			
 			JOptionPane.showMessageDialog ( root,
-								"Altitude must be less than " + outValue.to(value.getUnit()) + " (but positive).",
+								"Altitude must be less than " + outValue + " (but >= " + 
+								atmosModel.minAltitude().to(value.getUnit()) + ").",
 								"Out of Range",
 								JOptionPane.ERROR_MESSAGE );
 		}
