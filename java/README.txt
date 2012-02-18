@@ -1,11 +1,11 @@
 README for:  1976 Standard Atmosphere
 Written by:  Joseph A. Huwaldt <jbhuw@me.com>
-Version:  1.4.0
-Date:  July 30, 2011
-Web site:  http://homepage.mac.com/jhuwaldt/java/Applications/StdAtmosphere/StdAtmosphere.htmlWingGeometry.html
+Version:  1.5.0
+Date:  February 18, 2012
+Web site:  http://thehuwaldtfamily.org/java/Applications/StdAtmosphere/StdAtmosphere.html
 
 
-This Java program models the 1976 ICAO Standard Atmosphere properties with an easy to use interface.  Simply type in the parameters that you know (such as altitude) with the appropriate units, and the other properties will be calculated automatically.  Parameters can be entered in any order.  As soon as enough information has been entered, the remaining parameters will be updated automatically.
+This Java program models the 1976 ICAO Standard Atmosphere properties to an altitude of 1000 km with an easy to use interface.  Simply type in the parameters that you know (such as altitude) with the appropriate units, and the other properties will be calculated automatically.  Parameters can be entered in any order in a wide variety of units.  As soon as enough information has been entered, the remaining parameters will be updated automatically.
 
 Installation Instructions:
 
@@ -36,6 +36,9 @@ You may want to create a shell script to do this for you.
 
 
 Revision History:
+Version 1.5.0     18-FEB-2012
+Updated to extend the altitude range for the atmosphere model from the previous limit of 86 km to a new limit of 1000 km.  Above 1000 km, it is recommended that the value at 1000 km be used.
+
 Version 1.4.0     30-JUL-2011
 This is a minor update that modernizes much of the code base, changes the package used for units, and fixes a number of user interface bugs.  This is also the first release that does not require an installer on Windows and Linux/UNIX.
 
@@ -63,7 +66,7 @@ Began tracking the revision history for this program. This release (1.1.4) fixed
 
 Legal Notice:
 1976 Standard Atmosphere is a program for calculating the properties of a 1976 ICAO Standard Atmosphere.
-Copyright (C) 1998-2006  Joseph A. Huwaldt
+Copyright (C) 1998-2012  Joseph A. Huwaldt
 
 This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
 
@@ -73,7 +76,7 @@ You should have received a copy of the GNU General Public License along with thi
     http://www.gnu.org/copyleft/gpl.html
 
 The source code for this program is available for download here:
-http://homepage.mac.com/jhuwaldt/java/Applications/StdAtmosphere/StdAtmosphere.htmlWingGeometry.html
+http://thehuwaldtfamily.org/java/Applications/StdAtmosphere/StdAtmosphere.html
 
 Feel free to contact me if you have any problems or questions about this program.
 
