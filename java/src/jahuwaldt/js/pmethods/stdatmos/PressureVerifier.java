@@ -1,7 +1,7 @@
 /*
 *   PressureVerifier -- Verifies that pressure inputs are reasonable.
 *   
-*   Copyright (C) 1998 - 2011 by Joseph A. Huwaldt
+*   Copyright (C) 1998 - 2012 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -25,6 +25,7 @@ package jahuwaldt.js.pmethods.stdatmos;
 import java.awt.Component;
 import javax.swing.*;
 import javax.measure.quantity.Pressure;
+import javax.measure.quantity.Length;
 
 import jahuwaldt.js.param.Parameter;
 import jahuwaldt.js.ParamTools.*;
@@ -37,12 +38,19 @@ import jahuwaldt.js.ParamTools.*;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author  Joseph A. Huwaldt  Date: October 13, 1998
-*  @version July 24, 2011
+*  @version February 18, 2012
 **/
 public class PressureVerifier implements ParamVerifier, AtmosSharedData {
 	
-	private static final Parameter<Pressure> MINP =
-				Parameter.valueOf(0.00779513, Pressure.UNIT);
+	private final Parameter<Pressure> MINP;
+	
+	public PressureVerifier() {
+		//	Ask the model what the minimum value is.
+		Parameter<Length> oldAlt = atmosModel.getAltitude();
+		atmosModel.setAltitude(atmosModel.maxAltitude());
+		MINP = atmosModel.getPressure();
+		atmosModel.setAltitude(oldAlt);
+	}
 	
 	/**
 	*  Check to see if the input value is valid for this parameter.

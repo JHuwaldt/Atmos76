@@ -1,7 +1,7 @@
 /*
 *   SigmaVerifier -- Verifies that density ratio inputs are reasonable.
 *   
-*   Copyright (C) 1999 - 2011 by Joseph A. Huwaldt
+*   Copyright (C) 1999 - 2012 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -23,6 +23,7 @@ package jahuwaldt.js.pmethods.stdatmos;
 
 import java.awt.Component;
 import javax.measure.quantity.Dimensionless;
+import javax.measure.quantity.Length;
 
 import jahuwaldt.js.param.Parameter;
 import jahuwaldt.js.ParamTools.*;
@@ -34,10 +35,20 @@ import jahuwaldt.js.ParamTools.*;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author   Joseph A. Huwaldt   Date:  October 12, 1998
-*  @version  July 23, 2011
+*  @version  February 18, 2012
 **/
-public class SigmaVerifier implements ParamVerifier {
+public class SigmaVerifier implements ParamVerifier, AtmosSharedData {
 
+	private final Parameter<Dimensionless> MINSIG;
+	
+	public SigmaVerifier() {
+		//	Ask the model what the minimum value is.
+		Parameter<Length> oldAlt = atmosModel.getAltitude();
+		atmosModel.setAltitude(atmosModel.maxAltitude());
+		MINSIG = atmosModel.getDensityRatio();
+		atmosModel.setAltitude(oldAlt);
+	}
+	
 	/**
 	*  Check to see if the input value is valid for this parameter.
 	*
@@ -50,12 +61,10 @@ public class SigmaVerifier implements ParamVerifier {
 	*           it will clear the parameter.
 	**/
 	public Parameter check(Component root, Parameter value) {
-		Parameter outValue = value;
+		if (value.isLessThan(MINSIG))
+			return MINSIG;
 		
-		if (outValue.getValue() < 5.67773e-06)
-			outValue = Parameter.valueOf(5.67773e-06, Dimensionless.UNIT);
-		
-		return outValue;
+		return value;
 	}
 
 }

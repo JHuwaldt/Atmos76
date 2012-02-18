@@ -1,7 +1,7 @@
 /*
 *   hfn_sigma -- Calculates altitude as a function of sigma.
 *   
-*   Copyright (C) 1998 - 2011 by Joseph A. Huwaldt
+*   Copyright (C) 1998 - 2012 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -37,10 +37,11 @@ import jahuwaldt.tools.math.AbstractEvaluatable1D;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author   Joseph A. Huwaldt   Date:  October 12, 1998
-*  @version  November 13, 2011
+*  @version  February 18, 2012
 **/
-public class hfn_sigma extends AbstractParamMethod<Length> {
+public class hfn_sigma extends AbstractParamMethod<Length> implements AtmosSharedData {
 	private static final DeltaSigmaEval deltaSigma = new DeltaSigmaEval();
+	private final Parameter<Dimensionless> minSigma;
 	
 	/**
 	*  Constructor for this method.
@@ -50,6 +51,12 @@ public class hfn_sigma extends AbstractParamMethod<Length> {
 	public hfn_sigma(String sigma) {
 		_inputLabels = new String[1];
 		_inputLabels[0] = sigma;
+
+		//	Ask the model what the minimum value is.
+		Parameter<Length> oldAlt = atmosModel.getAltitude();
+		atmosModel.setAltitude(atmosModel.maxAltitude());
+		minSigma = atmosModel.getDensityRatio();
+		atmosModel.setAltitude(oldAlt);
 	}
 	
 	
@@ -64,11 +71,12 @@ public class hfn_sigma extends AbstractParamMethod<Length> {
 	**/
 	public Parameter<Length> calc(Parameter[] inputs) throws Exception {
 		double sigma = inputs[0].doubleValue(Dimensionless.UNIT);
-		double h = 86000;
+		double h = atmosModel.maxAltitude().doubleValue(SI.METER);
 		
-		if (sigma > 5.67774e-06) {
+		if (sigma > minSigma.getValue()) {
 			deltaSigma.setInitialValue(sigma);	//	The target value we are trying to find.
-			h = Roots.findRoot1D( deltaSigma, 0., 86000.0, 0.1);
+			double hMin = atmosModel.minAltitude().doubleValue(SI.METER);
+			h = Roots.findRoot1D( deltaSigma, hMin, h, 0.1);
 		}
 		
 		return Parameter.valueOf(h, Length.UNIT);

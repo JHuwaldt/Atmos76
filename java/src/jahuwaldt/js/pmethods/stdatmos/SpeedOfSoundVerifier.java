@@ -1,7 +1,7 @@
 /*
 *   SpeedofSoundVerifier -- Verifies that speed of sound inputs are reasonable.
 *   
-*   Copyright (C) 1998 - 2011 by Joseph A. Huwaldt
+*   Copyright (C) 1998 - 2012 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -23,6 +23,7 @@ package jahuwaldt.js.pmethods.stdatmos;
 
 import java.awt.Component;
 import javax.measure.quantity.Velocity;
+import javax.measure.quantity.Length;
 
 import jahuwaldt.js.param.Parameter;
 import jahuwaldt.js.ParamTools.*;
@@ -35,11 +36,19 @@ import jahuwaldt.js.ParamTools.*;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author  Joseph A. Huwaldt  Date: October 13, 1998
-*  @version July 24, 2011
+*  @version February 18, 2012
 **/
 public class SpeedOfSoundVerifier implements ParamVerifier, AtmosSharedData {
 	
-	private static final Parameter<Velocity> MINA = Parameter.valueOf(274.09, Velocity.UNIT);
+	private final Parameter<Velocity> MINA;
+	
+	public SpeedOfSoundVerifier() {
+		//	Ask the model what the minimum value is.
+		Parameter<Length> oldAlt = atmosModel.getAltitude();
+		atmosModel.setAltitude(atmosModel.maxAltitude());
+		MINA = atmosModel.getSpeedOfSound();
+		atmosModel.setAltitude(oldAlt);
+	}
 	
 	/**
 	*  Check to see if the input value is valid for this parameter.

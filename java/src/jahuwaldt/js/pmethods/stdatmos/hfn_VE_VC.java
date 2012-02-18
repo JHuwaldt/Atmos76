@@ -1,7 +1,7 @@
 /*
 *   hfn_VE_VC -- Calculates altitude as a function of VE and VC.
 *   
-*   Copyright (C) 1998 - 2011 by Joseph A. Huwaldt
+*   Copyright (C) 1998 - 2012 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -24,6 +24,7 @@ package jahuwaldt.js.pmethods.stdatmos;
 import javax.measure.quantity.Dimensionless;
 import javax.measure.quantity.Length;
 import javax.measure.quantity.Velocity;
+import javax.measure.unit.SI;
 
 import jahuwaldt.js.param.Parameter;
 import jahuwaldt.js.ParamTools.*;
@@ -35,9 +36,9 @@ import jahuwaldt.tools.math.AbstractEvaluatable1D;
 *  Calculates the geometric altitude based on equivelent airspeed & calibrated airspeed.
 *
 *  @author   Joseph A. Huwaldt   Date:  October 28, 1998
-*  @version  November 13, 2011
+*  @version  February 18, 2012
 **/
-public class hfn_VE_VC extends AbstractParamMethod<Length> {
+public class hfn_VE_VC extends AbstractParamMethod<Length> implements AtmosSharedData {
 	private static final DeltaDeltafnVEVC deltaDelta = new DeltaDeltafnVEVC();
 	
 	/**
@@ -66,10 +67,12 @@ public class hfn_VE_VC extends AbstractParamMethod<Length> {
 	public Parameter<Length> calc(Parameter[] inputs) throws Exception {
 		double VE = inputs[0].doubleValue(Velocity.UNIT);
 		double VC = inputs[1].doubleValue(Velocity.UNIT);
+		double hMin = atmosModel.minAltitude().doubleValue(SI.METER);
+		double hMax = atmosModel.maxAltitude().doubleValue(SI.METER);
 		
 		deltaDelta.VE = VE;
 		deltaDelta.VC = VC;
-		double h = Roots.findRoot1D( deltaDelta, 0., 86000., 0.1);
+		double h = Roots.findRoot1D( deltaDelta, hMin, hMax, 0.1);
 		
 		return Parameter.valueOf(h, Length.UNIT);
 	}

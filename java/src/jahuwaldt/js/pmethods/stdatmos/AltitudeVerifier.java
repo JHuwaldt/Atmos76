@@ -35,7 +35,7 @@ import jahuwaldt.js.ParamTools.*;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author   Joseph A. Huwaldt   Date:  September 30, 1998
-*  @version  February 15, 2012
+*  @version  February 18, 2012
 **/
 public class AltitudeVerifier implements ParamVerifier, AtmosSharedData {
 	
@@ -57,7 +57,8 @@ public class AltitudeVerifier implements ParamVerifier, AtmosSharedData {
 			outValue = atmosModel.minAltitude().to(value.getUnit());
 			
 			JOptionPane.showMessageDialog ( root,
-                                "Altitude must be at greater than or equal to " + outValue + ".",
+                                "Altitude must be at >= to " + outValue + " (but <= to " + 
+								atmosModel.maxAltitude().to(value.getUnit()) + ".",
 								"Out of Range",
 								JOptionPane.ERROR_MESSAGE );
 
@@ -65,7 +66,7 @@ public class AltitudeVerifier implements ParamVerifier, AtmosSharedData {
 			outValue = atmosModel.maxAltitude().to(value.getUnit());
 			
 			JOptionPane.showMessageDialog ( root,
-								"Altitude must be less than " + outValue + " (but >= " + 
+								"Altitude must be <= to " + outValue + " (but >= to " + 
 								atmosModel.minAltitude().to(value.getUnit()) + ").",
 								"Out of Range",
 								JOptionPane.ERROR_MESSAGE );

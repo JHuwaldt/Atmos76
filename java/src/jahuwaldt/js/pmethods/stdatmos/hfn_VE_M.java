@@ -1,7 +1,7 @@
 /*
 *   hfn_VE_M -- Calculates altitude as a function of VE and M.
 *   
-*   Copyright (C) 1998 - 2011 by Joseph A. Huwaldt
+*   Copyright (C) 1998 - 2012 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -24,6 +24,7 @@ package jahuwaldt.js.pmethods.stdatmos;
 import javax.measure.quantity.Dimensionless;
 import javax.measure.quantity.Length;
 import javax.measure.quantity.Velocity;
+import javax.measure.unit.SI;
 
 import jahuwaldt.js.param.Parameter;
 import jahuwaldt.js.ParamTools.*;
@@ -38,7 +39,7 @@ import jahuwaldt.tools.math.AbstractEvaluatable1D;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author   Joseph A. Huwaldt  Date: October 24, 1998
-*  @version  November 13, 2011
+*  @version  February 18, 2012
 **/
 public class hfn_VE_M extends AbstractParamMethod<Length> implements AtmosSharedData {
 	private static final DeltaSigmaTheta deltaSigTheta = new DeltaSigmaTheta();
@@ -69,15 +70,16 @@ public class hfn_VE_M extends AbstractParamMethod<Length> implements AtmosShared
 	public Parameter<Length> calc(Parameter[] inputs) throws Exception {
 		double VE = inputs[0].doubleValue(Velocity.UNIT);
 		double M = inputs[1].doubleValue(Dimensionless.UNIT);
-		double h = 86000;
+		double h = atmosModel.maxAltitude().doubleValue(SI.METER);
 		double a0 = atmosModel.a0().doubleValue(Velocity.UNIT);
 		
 		double sigTheta0 = VE/M/a0;
 		sigTheta0 *= sigTheta0;		//	sigma*theta = (VE/M/a0)^2
 		
-		if (sigTheta0 > 5.67774e-06*0.648765 ) {
+		if (sigTheta0 > 2.90694e-15*3.47041 ) {
 			deltaSigTheta.setInitialValue(sigTheta0);	//	The target value we're trying to find.
-			h = Roots.findRoot1D( deltaSigTheta, 0., 86000.0, 0.1);
+			double hMin = atmosModel.minAltitude().doubleValue(SI.METER);
+			h = Roots.findRoot1D( deltaSigTheta, hMin, h, 0.1);
 		}
 			
 		return Parameter.valueOf(h, Length.UNIT);

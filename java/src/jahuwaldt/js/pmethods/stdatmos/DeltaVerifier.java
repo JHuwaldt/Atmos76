@@ -1,7 +1,7 @@
 /*
 *   DeltaVerifier -- Verifies that pressure ratio inputs are reasonable.
 *   
-*   Copyright (C) 1999 - 2011 by Joseph A. Huwaldt
+*   Copyright (C) 1999 - 2012 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -23,22 +23,32 @@ package jahuwaldt.js.pmethods.stdatmos;
 
 import java.awt.Component;
 import javax.measure.quantity.Dimensionless;
+import javax.measure.quantity.Length;
+
 import jahuwaldt.js.param.Parameter;
 import jahuwaldt.js.ParamTools.ParamVerifier;
 
 
 /**
 *  Verifies that the pressure ratio the user entered
-*  is greater than 3.68351e-06.
+*  is greater than the minimum possible.
 *
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author   Joseph A. Huwaldt   Date:  October 9, 1998
-*  @version  July 20, 2011
+*  @version  February 18, 2012
 **/
-public class DeltaVerifier implements ParamVerifier {
+public class DeltaVerifier implements ParamVerifier, AtmosSharedData {
 	
-	private Parameter<Dimensionless> limit = Parameter.valueOf(3.68351e-06, Dimensionless.UNIT);
+	private final Parameter<Dimensionless> limit;
+	
+	public DeltaVerifier() {
+		//	Ask the model what the minimum value is.
+		Parameter<Length> oldAlt = atmosModel.getAltitude();
+		atmosModel.setAltitude(atmosModel.maxAltitude());
+		limit = atmosModel.getPressureRatio();
+		atmosModel.setAltitude(oldAlt);
+	}
 	
 	/**
 	*  Check to see if the input value is valid for this parameter.
@@ -52,7 +62,6 @@ public class DeltaVerifier implements ParamVerifier {
 	*           it will clear the parameter.
 	**/
 	public Parameter check(Component root, Parameter value) {
-		
 		if (value.isLessThan(limit))
 			return limit;
 		

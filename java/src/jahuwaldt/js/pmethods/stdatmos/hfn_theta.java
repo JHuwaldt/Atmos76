@@ -1,7 +1,7 @@
 /*
 *   hfn_theta -- Calculates altitude as a function of theta.
 *   
-*   Copyright (C) 1998 - 2011 by Joseph A. Huwaldt
+*   Copyright (C) 1998 - 2012 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -40,9 +40,9 @@ import jahuwaldt.tools.math.AbstractEvaluatable1D;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author   Joseph A. Huwaldt   Date:  September 29, 1998
-*  @version  November 13, 2011
+*  @version  February 18, 2012
 **/
-public class hfn_theta extends AbstractParamMethod<Length> {
+public class hfn_theta extends AbstractParamMethod<Length> implements AtmosSharedData {
 	private static final DeltaThetaEval deltaTheta = new DeltaThetaEval();
 	
 	/**
@@ -67,11 +67,12 @@ public class hfn_theta extends AbstractParamMethod<Length> {
 	**/
 	public Parameter<Length> calc(Parameter[] inputs) throws Exception {
 		double theta = inputs[0].doubleValue(Dimensionless.UNIT);
-		double h = 11000;
+		double h = 11000;			//	Minimum temperature occurs at 11 km altitude.
 		
 		if ( theta > 0.75186534790908 ) {
 			deltaTheta.setInitialValue(theta);	//	The target value we are trying to find.
-			h = Roots.findRoot1D( deltaTheta, 0., 11000.0, 0.1);
+			double hMin = atmosModel.minAltitude().doubleValue(Length.UNIT);
+			h = Roots.findRoot1D( deltaTheta, hMin, 11000.0, 0.1);
 		}
 		
 		return Parameter.valueOf(h, Length.UNIT);

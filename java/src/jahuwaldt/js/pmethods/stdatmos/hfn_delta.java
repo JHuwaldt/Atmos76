@@ -1,7 +1,7 @@
 /*
 *   hfn_delta -- Calculates altitude as a function of delta.
 *   
-*   Copyright (C) 1998 - 2011 by Joseph A. Huwaldt
+*   Copyright (C) 1998 - 2012 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -23,6 +23,7 @@ package jahuwaldt.js.pmethods.stdatmos;
 
 import javax.measure.quantity.Dimensionless;
 import javax.measure.quantity.Length;
+import javax.measure.unit.SI;
 
 import jahuwaldt.js.param.Parameter;
 import jahuwaldt.js.ParamTools.*;
@@ -36,10 +37,11 @@ import jahuwaldt.tools.math.AbstractEvaluatable1D;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author   Joseph A. Huwaldt   Date:  October 9, 1998
-*  @version  November 13, 2011
+*  @version  February 18, 2012
 **/
-public class hfn_delta extends AbstractParamMethod<Length> {
+public class hfn_delta extends AbstractParamMethod<Length> implements AtmosSharedData {
 	private static final DeltaDeltaEval deltaDelta = new DeltaDeltaEval();
+	private final Parameter<Dimensionless> minDelta;
 	
 	/**
 	*  Constructor for this method.
@@ -49,6 +51,12 @@ public class hfn_delta extends AbstractParamMethod<Length> {
 	public hfn_delta(String delta) {
 		_inputLabels = new String[1];
 		_inputLabels[0] = delta;
+		
+		//	Ask the model what the minimum value is.
+		Parameter<Length> oldAlt = atmosModel.getAltitude();
+		atmosModel.setAltitude(atmosModel.maxAltitude());
+		minDelta = atmosModel.getPressureRatio();
+		atmosModel.setAltitude(oldAlt);
 	}
 	
 	
@@ -63,11 +71,12 @@ public class hfn_delta extends AbstractParamMethod<Length> {
 	**/
 	public Parameter<Length> calc(Parameter[] inputs) throws Exception {
 		double delta = inputs[0].doubleValue(Dimensionless.UNIT);
-		double h = 86000;
+		double h = atmosModel.maxAltitude().doubleValue(SI.METER);
 		
-		if (delta > 3.68352e-06) {
+		if (delta > minDelta.getValue()) {
 			deltaDelta.setInitialValue(delta);	//	The target value we are trying to find.
-			h = Roots.findRoot1D( deltaDelta, 0., 86000.0, 0.1);
+			double hMin = atmosModel.minAltitude().doubleValue(SI.METER);
+			h = Roots.findRoot1D( deltaDelta, hMin, h, 0.1);
 		}
 			
 		return Parameter.valueOf(h, Length.UNIT);

@@ -1,7 +1,7 @@
 /*
 *   DensityVerifier -- Verifies that density inputs are reasonable.
 *   
-*   Copyright (C) 1999 - 2011 by Joseph A. Huwaldt
+*   Copyright (C) 1999 - 2012 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -25,6 +25,7 @@ import java.awt.Component;
 import javax.swing.*;
 
 import javax.measure.quantity.VolumetricDensity;
+import javax.measure.quantity.Length;
 import javax.measure.unit.SI;
 import javax.measure.unit.NonSI;
 
@@ -39,12 +40,19 @@ import jahuwaldt.js.ParamTools.*;
 *  <p> Modified by:  Joseph A. Huwaldt     </p>
 *
 *  @author   Joseph A. Huwaldt  Date: October 13, 1998
-*  @version  July 23, 2011
+*  @version  February 18, 2012
 **/
 public class DensityVerifier implements ParamVerifier, AtmosSharedData {
 	
-	private static final Parameter<VolumetricDensity> MINRHO0 =
-			Parameter.valueOf(6.95553e-09, SI.KILOGRAM.divide(NonSI.LITER)).asType(VolumetricDensity.class);
+	private final Parameter<VolumetricDensity> MINRHO0;
+	
+	public DensityVerifier() {
+		//	Ask the model what the minimum value is.
+		Parameter<Length> oldAlt = atmosModel.getAltitude();
+		atmosModel.setAltitude(atmosModel.maxAltitude());
+		MINRHO0 = atmosModel.getDensity();
+		atmosModel.setAltitude(oldAlt);
+	}
 	
 	/**
 	*  Check to see if the input value is valid for this parameter.	</p>

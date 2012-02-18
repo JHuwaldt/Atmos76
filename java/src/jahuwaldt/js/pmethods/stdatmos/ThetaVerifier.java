@@ -1,7 +1,7 @@
 /*
 *   ThetaVerifier -- Verifies that temperature ratio inputs are reasonable.
 *   
-*   Copyright (C) 1999 - 2011 by Joseph A. Huwaldt
+*   Copyright (C) 1999 - 2012 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -35,10 +35,12 @@ import jahuwaldt.js.ParamTools.*;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author   Joseph A. Huwaldt   Date:  October 9, 1998
-*  @version  July 23, 2011
+*  @version  February 18, 2012
 **/
 public class ThetaVerifier implements ParamVerifier {
-
+	
+	private static final Parameter<Dimensionless> MINTHETA = Parameter.valueOf(216.65/288.15, Dimensionless.UNIT);
+	
 	/**
 	*  Check to see if the input value is valid for this parameter.
 	*
@@ -51,12 +53,10 @@ public class ThetaVerifier implements ParamVerifier {
 	*           it will clear the parameter.
 	**/
 	public Parameter check(Component root, Parameter value) {
-		Parameter outValue = value;
-		
-		if (outValue.getValue() < 216.65/288.15)
-			outValue = Parameter.valueOf(216.65/288.15, Dimensionless.UNIT);
+		if (value.isLessThan(MINTHETA))
+			return MINTHETA;
 				
-		return outValue;
+		return value;
 	}
 
 }
