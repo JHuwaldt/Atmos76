@@ -48,7 +48,7 @@ import jahuwaldt.js.param.Parameter;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author  Joseph A. Huwaldt  Date:	September 27, 1998
-*  @version February 14, 2012
+*  @version May 22, 2012
 **/
 @SuppressWarnings("serial")
 public abstract class StdAtmos implements Realtime, XMLSerializable {
@@ -136,6 +136,7 @@ public abstract class StdAtmos implements Realtime, XMLSerializable {
 	*
 	*  @return Returns the static air temperature at altitude.
 	**/
+	@SuppressWarnings("unchecked")
 	public final Parameter<Temperature> getTemperature() {
 		return T0().times(_theta).asType(Temperature.class);
 	}
@@ -145,6 +146,7 @@ public abstract class StdAtmos implements Realtime, XMLSerializable {
 	*
 	*  @return Returns the pressure at altitude.
 	**/
+	@SuppressWarnings("unchecked")
 	public final Parameter<Pressure> getPressure() {
 		return P0().times(_delta).asType(Pressure.class);
 	}
@@ -154,6 +156,7 @@ public abstract class StdAtmos implements Realtime, XMLSerializable {
 	*
 	*  @return Returns the density at altitude.
 	**/
+	@SuppressWarnings("unchecked")
 	public final Parameter<VolumetricDensity> getDensity() {
 		return RHO0().times(_sigma).asType(VolumetricDensity.class);
 	}
@@ -163,6 +166,7 @@ public abstract class StdAtmos implements Realtime, XMLSerializable {
 	*
 	*  @return Returns the speed of sound at altitude.
 	**/
+	@SuppressWarnings("unchecked")
 	public final Parameter<Velocity> getSpeedOfSound() {
 		return a0().times( _cs ).asType(Velocity.class);
 	}

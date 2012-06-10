@@ -35,8 +35,6 @@ import javax.measure.unit.NonSI;
 import javolution.context.ObjectFactory;
 import javolution.xml.XMLFormat;
 import javolution.xml.stream.XMLStreamException;
-import javolution.xml.XMLSerializable;
-
 import jahuwaldt.js.param.Parameter;
 import jahuwaldt.tools.math.MathTools;
 
@@ -49,7 +47,7 @@ import jahuwaldt.tools.math.MathTools;
  *  <p>  Modified by:  Joseph A. Huwaldt  </p>
  *
  *  @author  Joseph A. Huwaldt  Date:	September 27, 1998
- *  @version February 18, 2012
+ *  @version May 22, 2012
  **/
 @SuppressWarnings("serial")
 public class StdAtmos1976 extends StdAtmos {
@@ -1197,10 +1195,12 @@ public class StdAtmos1976 extends StdAtmos {
  	*/
 	protected static final XMLFormat<StdAtmos1976> XML = new XMLFormat<StdAtmos1976>(StdAtmos1976.class) {
 
+		@SuppressWarnings("unchecked")
 		@Override
 		public StdAtmos1976 newInstance(Class<StdAtmos1976> cls, InputElement xml) throws XMLStreamException {
 		
 			StdAtmos1976 o = StdAtmos1976.newInstance();
+			@SuppressWarnings("rawtypes")
 			Parameter h = xml.get("Altitude", Parameter.class);
 			o.setAltitude(h);
 				
@@ -1210,7 +1210,6 @@ public class StdAtmos1976 extends StdAtmos {
 			return o;
 		}
 
-		@SuppressWarnings("unchecked")
 		@Override
 		public void read(InputElement xml, StdAtmos1976 o) throws XMLStreamException {
 			//	Nothing to do.
@@ -1228,7 +1227,6 @@ public class StdAtmos1976 extends StdAtmos {
 	// Factory Creation //
 	//////////////////////
 	
-	@SuppressWarnings("unchecked")
 	private static StdAtmos1976 copyOf(StdAtmos1976 original) {
 		StdAtmos1976 o = FACTORY.object();
 		o._alt = original._alt;
@@ -1239,7 +1237,6 @@ public class StdAtmos1976 extends StdAtmos {
 		return o;
 	}
 
-	@SuppressWarnings("unchecked")
 	private static final ObjectFactory<StdAtmos1976> FACTORY = new ObjectFactory<StdAtmos1976>() {
 		@Override
 		protected StdAtmos1976 create() {
