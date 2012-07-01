@@ -1,7 +1,7 @@
 README for:  1976 Standard Atmosphere
-Written by:  Joseph A. Huwaldt <jbhuw@me.com>
-Version:  1.5.0
-Date:  February 18, 2012
+Written by:  Joseph A. Huwaldt <jhuwaldt@me.com>
+Version:  1.5.1
+Date:  June 30, 2012
 Web site:  http://thehuwaldtfamily.org/java/Applications/StdAtmosphere/StdAtmosphere.html
 
 
@@ -36,6 +36,9 @@ You may want to create a shell script to do this for you.
 
 
 Revision History:
+Version 1.5.1     30-JUN-2012
+Fixed a bug that prevented the user from entering a number that started with a minus sign or decimal point.
+
 Version 1.5.0     18-FEB-2012
 Updated to extend the altitude range for the atmosphere model from the previous limit of 86 km to a new limit of 1000 km.  Above 1000 km, it is recommended that the value at 1000 km be used.
 
@@ -83,4 +86,4 @@ Feel free to contact me if you have any problems or questions about this program
 Ad astra,
 
 Joseph A. Huwaldt
-jbhuw@me.com
+jhuwaldt@me.com
