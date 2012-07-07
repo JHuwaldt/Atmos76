@@ -35,7 +35,7 @@ import jahuwaldt.js.ParamTools.*;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author   Joseph A. Huwaldt  Date: October 18, 1998
-*  @version  July 24, 2011
+*  @version  July 6, 2012
 **/
 public class qbarfn_VE extends AbstractParamMethod<Pressure> implements AtmosSharedData {
 	
@@ -62,7 +62,7 @@ public class qbarfn_VE extends AbstractParamMethod<Pressure> implements AtmosSha
 		Parameter<Velocity> VE = inputs[0];
 		Parameter<VolumetricDensity> rho0 = atmosModel.RHO0();
 		
-		Parameter qbar = rho0.times(VE.pow(2)).divide(2);
+		Parameter<Pressure> qbar = rho0.times(VE.pow(2)).divide(2).to(Pressure.UNIT);
 		
 		return qbar;
 	}
