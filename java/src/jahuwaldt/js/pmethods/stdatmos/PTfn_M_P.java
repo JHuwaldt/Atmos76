@@ -35,7 +35,7 @@ import jahuwaldt.js.ParamTools.*;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author  Joseph A. Huwaldt   Date: October 18, 1998
-*  @version July 24, 2011
+*  @version July 6, 2012
 **/
 public class PTfn_M_P extends AbstractParamMethod<Pressure> implements AtmosSharedData {
 	
@@ -58,7 +58,7 @@ public class PTfn_M_P extends AbstractParamMethod<Pressure> implements AtmosShar
 	*
 	*  @param   inputs  Array of input parameters.
 	*                   [0=Mach number (M), 1=static pressure at altitude (P)].
-	*  @return  Total pressure (PT) in N/m^2.
+	*  @return  Total pressure (PT).
 	**/
 	public Parameter<Pressure> calc(Parameter[] inputs) {
 		double M = inputs[0].doubleValue(Dimensionless.UNIT);
