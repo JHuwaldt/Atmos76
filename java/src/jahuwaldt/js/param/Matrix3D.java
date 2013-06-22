@@ -1,7 +1,7 @@
 /*
 *   Matrix3D -- A 3x3 matrix of Parameter objects.
 *
-*   Copyright (C) 2008-2012 by Joseph A. Huwaldt.
+*   Copyright (C) 2008-2013 by Joseph A. Huwaldt.
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -56,7 +56,7 @@ import org.jscience.mathematics.vector.*;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: November 26, 2008
-*  @version September 15, 2012
+*  @version June 18, 2013
 **/
 public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> implements Realtime, ValueType, XMLSerializable {
 
@@ -639,11 +639,10 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
 	**/
 	public boolean isApproxZero() {
 		
-		double eps = Parameter.epsValue(0);
 		for (int i=0; i < 3; ++i) {
 			for (int j=0; j < 3; ++j) {
 				double value = this.getValue(i,j);
-				if (MathLib.abs(value) >= eps)
+				if (MathLib.abs(value) >= Parameter.EPS)
 					return false;
 			}
 		}
@@ -828,6 +827,24 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
 		System.out.println("\nv1 = " + v1);
 		System.out.println("  m1.times(v1) = " + m1.times(v1));
 		
+		//	Write out XML data.
+		try {
+			System.out.println();
+			
+			// Creates some useful aliases for class names.
+			javolution.xml.XMLBinding binding = new javolution.xml.XMLBinding();
+			binding.setAlias(jahuwaldt.js.param.Parameter.class, "Parameter");
+			
+			javolution.xml.XMLObjectWriter writer = javolution.xml.XMLObjectWriter.newInstance(System.out);
+			writer.setIndentation("    ");
+			writer.setBinding(binding);
+			writer.write(m2, "Matrix3D", Matrix3D.class);
+			writer.flush();
+			
+			System.out.println();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 	}
 	
 }
