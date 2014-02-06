@@ -1,48 +1,49 @@
 /*
-*  Atmosphere  -- A Java Application that calculates the 1976 Standard Atmosphere parameters.
-*  Copyright (C) 1998-2012, Joseph A. Huwaldt
-*  All Rights Reserved
-*
-*  This program is free software; you can redistribute it and/or
-*  modify it under the terms of the GNU General Public License
-*  as published by the Free Software Foundation; either version 2
-*  of the License, or (at your option) any later version.
-*  
-*  This program is distributed in the hope that it will be useful,
-*  but WITHOUT ANY WARRANTY; without even the implied warranty of
-*  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-*  GNU General Public License for more details.
-*
-*  You should have received a copy of the GNU General Public License
-*  along with this program; if not, write to the Free Software
-*  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
-*  Or visit:  http://www.gnu.org/licenses/gpl.html
-*/
-import java.awt.Dimension;
+ *  Atmosphere  -- A Java Application that calculates the 1976 Standard Atmosphere parameters.
+ *  Copyright (C) 1998-2014, Joseph A. Huwaldt
+ *  All Rights Reserved
+ *
+ *  This program is free software; you can redistribute it and/or
+ *  modify it under the terms of the GNU General Public License
+ *  as published by the Free Software Foundation; either version 2
+ *  of the License, or (at your option) any later version.
+ *  
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program; if not, write to the Free Software
+ *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
+ *  Or visit:  http://www.gnu.org/licenses/gpl.html
+ */
 import java.awt.Frame;
 import java.awt.Container;
 import java.awt.BorderLayout;
 import java.awt.FileDialog;
 import java.awt.event.ActionListener;
 import java.awt.event.ActionEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.util.Date;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.ResourceBundle;
 import java.util.jar.JarEntry;
-import java.text.NumberFormat;
-import java.text.DecimalFormat;
+import java.util.Observable;
+import java.util.Observer;
 import java.text.DateFormat;
 import java.net.URL;
 import java.net.MalformedURLException;
 import java.io.File;
-import java.io.BufferedWriter;
-import java.io.FileWriter;
 import java.io.IOException;
 import java.io.FileNotFoundException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.StringWriter;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.event.HyperlinkEvent;
@@ -50,14 +51,19 @@ import javax.swing.event.HyperlinkListener;
 
 import javax.measure.quantity.Dimensionless;
 import javax.measure.unit.Unit;
-import javax.measure.converter.ConversionException;
 import javax.measure.unit.SI;
 import javax.measure.unit.NonSI;
-import javax.measure.quantity.*;
+
+import javolution.util.FastTable;
+import javolution.xml.XMLBinding;
+import javolution.xml.XMLFormat;
+import javolution.xml.XMLObjectReader;
+import javolution.xml.XMLObjectWriter;
+import javolution.xml.stream.XMLStreamException;
 
 import com.centerkey.utils.BareBonesBrowserLaunch;
+import jahuwaldt.io.ExtFilenameFilter;
 
-import net.roydesign.mac.MRJAdapter;
 import net.roydesign.app.QuitJMenuItem;
 import net.roydesign.app.AboutJMenuItem;
 import net.roydesign.ui.StandardMacAboutFrame;
@@ -66,25 +72,27 @@ import jahuwaldt.swing.MDIApplication;
 import jahuwaldt.swing.AppUtilities;
 import jahuwaldt.swing.SplashScreen;
 import jahuwaldt.swing.QuitListener;
+import jahuwaldt.swing.MacOSUtilities;
 import jahuwaldt.util.GeneralFormat;
 import jahuwaldt.util.BrowserHelp;
 import jahuwaldt.io.FileUtils;
 import jahuwaldt.io.JarUtils;
 import jahuwaldt.js.ParamTools.*;
+import jahuwaldt.js.param.Parameter;
 import jahuwaldt.js.pmethods.stdatmos.*;
 
 
 /**
-*  Application to calculate the parameters related to a 1976 standard atmosphere model.
-*
-*  <p>  Modified by:  Joseph A. Huwaldt   </p>
-*
-*  @author  Joseph A. Huwaldt   Date: September 29, 1998
-*  @version February 15, 2012
-**/
+ * Application to calculate the parameters related to a 1976 standard atmosphere model.
+ * 
+ * <p> Modified by: Joseph A. Huwaldt </p>
+ * 
+ * @author Joseph A. Huwaldt Date: September 29, 1998
+ * @version February 4, 2014
+ */
 public class Atmosphere extends MDIApplication {
 	private static final short	WIN_WIDTH = 740;					//	Application frame width & height.
-	private static final short	WIN_HEIGHT = 440;
+	private static final short	WIN_HEIGHT = 450;
 	
 	//  A count of how many windows have been opened.
 	private static int _windowCount = 0;
@@ -94,21 +102,18 @@ public class Atmosphere extends MDIApplication {
 	*  The ResourceBundle below contains all of the strings used in this
 	*  application.  ResourceBundles are useful for localizing applications.
 	*  New localities can be added by adding additional properties files.
-	**/
+	*/
 	private static final ResourceBundle _resBundle = ResourceBundle.getBundle("appStrings", java.util.Locale.getDefault());
 	
 	//	The base File for the help files used by this application.
 	private static File _helpBase;
 
-	//	An array of labels for the parameters in this program.
-	private String[] pLabels;
-	
 	
 	//-----------------------------------------------------------------------------------
 	/**
 	*  This is the "main" routine that is called when an application first
 	*  starts up.
-	**/
+	*/
 	public static void main (String args[]) {
 	    
 	    try {
@@ -120,7 +125,7 @@ public class Atmosphere extends MDIApplication {
 			SplashScreen splash = new SplashScreen(resource, null, SplashScreen.ONE_SECOND*5);
 
 			// Create an instance of our application.
-			Atmosphere application = new Atmosphere(_resBundle.getString("appName"));
+			Atmosphere application = new Atmosphere();
 		
 		} catch (ParamException e) {
 		    e.printStackTrace();
@@ -145,11 +150,9 @@ public class Atmosphere extends MDIApplication {
 	
 	/**
 	*  Constructor for our standard atmosphere application.
-	*
-	*  @param aName The name for the application.
-	**/
-	public Atmosphere(String aName) throws Exception {
-	    super(aName);
+	*/
+	public Atmosphere() throws Exception {
+	    super(_resBundle.getString("appName"));
 		
 		//	Extract the help files from this application's JAR file into a temporary directory
 		//	so that they can be accessed by a web browser.
@@ -157,6 +160,7 @@ public class Atmosphere extends MDIApplication {
 		
 		//	Create a quit listener that deletes our help files which have been saved off.
 		this.addQuitListener(new QuitListener() {
+            @Override
 			public boolean quit() {
 				//	Delete the temporary directory created earlier.
 				FileUtils.deleteDirectory(_helpBase);
@@ -174,7 +178,7 @@ public class Atmosphere extends MDIApplication {
 		setFramelessJMenuBar( menuBar );
 		
 		//  Create a main window frame for this application.
-		AppWindow window = new AppWindow(aName);
+		AppWindow window = new AppWindow();
 		this.addWindow(window);
 		window.setVisible(true);
 		
@@ -185,14 +189,14 @@ public class Atmosphere extends MDIApplication {
 	/**
 	*  Method that extracts the help files from this application's JAR file and saves them
 	*  in a temporary directory.  A reference to the temporary directory is returned.
-	**/
+	*/
 	private File extractHelpFiles() throws Exception {
 		
 		//	Get a reference to the JAR file that this program is running from.
 		URL jarURL = this.getClass().getProtectionDomain().getCodeSource().getLocation();
 		
 		//	Create a temporary directory.
-		File tmpDir = FileUtils.createTempDirectory("WingGeom");
+		File tmpDir = FileUtils.createTempDirectory("Atmos76");
 		
 		//	Extract the help directory from inside the JAR into the temporary directory.
 		InputStream is = jarURL.openStream();
@@ -208,7 +212,7 @@ public class Atmosphere extends MDIApplication {
 	*  @param fileName  The name of the particular help file requested.
 	*  @return A URL pointing to the specified help file (which is in a temporary directory
 	*          as it is extracted from this application's JAR file).
-	**/
+	*/
 	public URL getHelpFileURL(String fileName) throws MalformedURLException {
 		return new URL(_helpBase.toURI().toURL(), "help/" + fileName);
 	}
@@ -217,13 +221,14 @@ public class Atmosphere extends MDIApplication {
 	/**
 	*  Handle the user choosing the "New..." from the File
 	*  menu.  Creates and returns a reference to a new document window.
-	**/
+	*/
+    @Override
 	public Frame handleNew( ActionEvent event ) {
-		Frame window = null;
+		AppWindow window = null;
 		try {
 		
 		    // Create an new instance of this application's window.
-		    window = new AppWindow(_resBundle.getString("appName"));
+		    window = new AppWindow();
 			this.addWindow(window);
 			window.setVisible(true);
 		    
@@ -247,48 +252,129 @@ public class Atmosphere extends MDIApplication {
 	}
 
 
+    /**
+     * Handle the user choosing the "Save" option from the File menu.  Saves the values
+     * of each parameter to an XML file.
+     */
+    public void handleSave(ActionEvent event) {
+        AppWindow topWindow = (AppWindow) getTopWindow();
+        if (topWindow != null && MacOSUtilities.isMarkedModified(topWindow)) {
+            //  Does the top window have a file associated with it already?
+            File oldFile = MacOSUtilities.getProxyIcon(topWindow);
+            if (oldFile != null && oldFile.exists() && oldFile.canWrite())
+                topWindow.saveFile(oldFile);
+            else
+                //  Fall back on Save As...
+                topWindow.doSaveAs();
+        }
+    }
+    
 	/**
 	*  Handle the user choosing the "Save As..." from the File
 	*  menu.  Saves the values of each parameter to a text file.
-	**/
+	*/
 	public void handleSaveAs( ActionEvent event ) {
 		AppWindow topWindow = (AppWindow)getTopWindow();
 		if (topWindow != null)
 			topWindow.doSaveAs();
 	}
 
+    /**
+     * Handle the user choosing "Open..." from the File menu.
+     */
+    public void handleOpen(ActionEvent event) {
+
+        AppWindow topWindow = (AppWindow) getTopWindow();
+        String dir=null,name=null;
+        if (topWindow != null) {
+            //  Is there already a directory to prompt the user with.
+            File oldFile = MacOSUtilities.getProxyIcon(topWindow);
+            if (oldFile != null)
+                dir = oldFile.getParent();
+        }
+        ExtFilenameFilter fnFilter = new ExtFilenameFilter(_resBundle.getString("extension"));
+        String msg = _resBundle.getString("fileDialogLoad");
+        File theFile = AppUtilities.selectFile(topWindow, FileDialog.LOAD, msg, dir, name, fnFilter);
+        if (theFile != null) {
+            try {
+                AppWindow window;
+                
+                //  Is the top-window empty?
+                if (topWindow != null && topWindow.isEmpty()) {
+                    //  The top window is empty. Use it.
+                    window = topWindow;
+                } else
+                    //  Create a new application window and read in the file.
+                    window = new AppWindow();
+                
+                //  Read in the file.
+                window.readFile(theFile);
+                
+                if (topWindow != window) {
+                    //  Display the new window.
+                    this.addWindow(window);
+                    window.setVisible(true);
+                }
+
+            } catch (ParamException e) {
+                e.printStackTrace();
+                JOptionPane.showMessageDialog(null, e.getMessage(), _resBundle.getString("paramErrorTitle"),
+                        JOptionPane.ERROR_MESSAGE);
+
+            } catch (MalformedURLException e) {
+                e.printStackTrace();
+                JOptionPane.showMessageDialog(null, e.getMessage(), _resBundle.getString("paramDispErrorTitle"),
+                        JOptionPane.ERROR_MESSAGE);
+
+            } catch (IOException e) {
+                JOptionPane.showMessageDialog(null, e.toString(), _resBundle.getString("ioErrorTitle"),
+                        JOptionPane.ERROR_MESSAGE);
+
+            } catch (Exception e) {
+                e.printStackTrace();
+                AppUtilities.showException(null, _resBundle.getString("unexpectedTitle"),
+                        _resBundle.getString("unexpectedMsg"), e);
+            }
+        }
+    }
+
 
 	/**
 	*  Initializes and displays the menus associated with this application.
-	**/
+	*/
 	private JMenuBar createMenuBar(boolean windowsMenu) throws NoSuchMethodException {
 
 		//  Create a menu bar.
 		JMenuBar menuBar = new JMenuBar();
 	
 		// Set up the file menu.
-		int row=0;
-		String[][] menuStrings = new String[6][3];
-		menuStrings[row][0] = _resBundle.getString("newItemText");
-		menuStrings[row][1] = _resBundle.getString("newItemKey");
-		menuStrings[row][2] = "handleNew";
-		++row;
-		menuStrings[row][0] = _resBundle.getString("openItemText");
-		menuStrings[row][1] = _resBundle.getString("openItemKey");
-		menuStrings[row][2] = null;
-		++row;
-		++row;	//	Blank line
-		menuStrings[row][0] = _resBundle.getString("closeItemText");
-		menuStrings[row][1] = _resBundle.getString("closeItemKey");
-		menuStrings[row][2] = "handleClose";
-		++row;
-		menuStrings[row][0] = _resBundle.getString("saveItemText");
-		menuStrings[row][1] = _resBundle.getString("saveItemKey");
-		menuStrings[row][2] = null;
-		++row;
-		menuStrings[row][0] = _resBundle.getString("saveAsItemText");
-		menuStrings[row][1] = null;
-		menuStrings[row][2] = "handleSaveAs";
+		List<String[]> menuStrings = new ArrayList();
+		String[] row = new String[3];
+		row[0] = _resBundle.getString("newItemText");
+		row[1] = _resBundle.getString("newItemKey");
+		row[2] = "handleNew";
+		menuStrings.add(row);
+		row = new String[3];
+		row[0] = _resBundle.getString("openItemText");
+		row[1] = _resBundle.getString("openItemKey");
+		row[2] = "handleOpen";
+		menuStrings.add(row);
+		menuStrings.add(new String[3]);	//	Blank line
+		row = new String[3];
+		row[0] = _resBundle.getString("closeItemText");
+		row[1] = _resBundle.getString("closeItemKey");
+		row[2] = "handleClose";
+		menuStrings.add(row);
+		row = new String[3];
+		row[0] = _resBundle.getString("saveItemText");
+		row[1] = _resBundle.getString("saveItemKey");
+		row[2] = "handleSave";
+		menuStrings.add(row);
+		row = new String[3];
+		row[0] = _resBundle.getString("saveAsItemText");
+		row[1] = null;
+		row[2] = "handleSaveAs";
+		menuStrings.add(row);
 
 		JMenu menu = AppUtilities.buildMenu( this, _resBundle.getString("fileMenuText"), menuStrings );
 		menuBar.add( menu );
@@ -296,39 +382,44 @@ public class Atmosphere extends MDIApplication {
 		//  Add a Quit menu item.
 		QuitJMenuItem quit = this.getQuitJMenuItem();
 		quit.addActionListener(new ActionListener() {
+            @Override
 			public void actionPerformed(ActionEvent e) {
 				handleQuit(e);
 			}
 		});
-		if (!quit.isAutomaticallyPresent()) {
+		if (!QuitJMenuItem.isAutomaticallyPresent()) {
 			menu.addSeparator();
 			menu.add(quit);
 		}
 			
 		// Set up the edit menu.
-		row=0;
-		menuStrings = new String[6][3];
-		menuStrings[row][0] = _resBundle.getString("undoItemText");
-		menuStrings[row][1] = _resBundle.getString("undoItemKey");
-		menuStrings[row][2] = null;
-		++row;
-		menuStrings[row][0] = _resBundle.getString("redoItemText");
-		menuStrings[row][1] = null;
-		menuStrings[row][2] = null;
-		++row;
-		++row;	//	Blank line.
-		menuStrings[row][0] = _resBundle.getString("cutItemText");
-		menuStrings[row][1] = _resBundle.getString("cutItemKey");
-		menuStrings[row][2] = null;
-		++row;
-		menuStrings[row][0] = _resBundle.getString("copyItemText");
-		menuStrings[row][1] = _resBundle.getString("copyItemKey");
-		menuStrings[row][2] = null;
-		++row;
-		menuStrings[row][0] = _resBundle.getString("pasteItemText");
-		menuStrings[row][1] = _resBundle.getString("pasteItemKey");
-		menuStrings[row][2] = null;
-		
+		menuStrings.clear();
+		row = new String[3];
+		row[0] = _resBundle.getString("undoItemText");
+		row[1] = _resBundle.getString("undoItemKey");
+		row[2] = null;
+		menuStrings.add(row);
+		row = new String[3];
+		row[0] = _resBundle.getString("redoItemText");
+		row[1] = null;
+		row[2] = null;
+		menuStrings.add(row);
+		menuStrings.add(new String[3]);	//	Blank line.
+		row = new String[3];
+		row[0] = _resBundle.getString("cutItemText");
+		row[1] = _resBundle.getString("cutItemKey");
+		row[2] = null;
+		menuStrings.add(row);
+		row = new String[3];
+		row[0] = _resBundle.getString("copyItemText");
+		row[1] = _resBundle.getString("copyItemKey");
+		row[2] = null;
+		menuStrings.add(row);
+		row = new String[3];
+		row[0] = _resBundle.getString("pasteItemText");
+		row[1] = _resBundle.getString("pasteItemKey");
+		row[2] = null;
+		menuStrings.add(row);
 		menu = AppUtilities.buildMenu( this, _resBundle.getString("editMenuText"), menuStrings );
 		menuBar.add( menu );
 		
@@ -342,7 +433,7 @@ public class Atmosphere extends MDIApplication {
 		AboutJMenuItem about = createAboutMenuItem();
 
 		//	Create a "Help" menu for non-MacOS platforms.
-		if (!about.isAutomaticallyPresent()) {
+		if (!AboutJMenuItem.isAutomaticallyPresent()) {
 			//	Create Help menu.
 			menu = new JMenu(_resBundle.getString("helpMenuText"));
 			menuBar.add(menu);
@@ -354,58 +445,63 @@ public class Atmosphere extends MDIApplication {
 		return menuBar;
 	}
 
-	/**
-	*  Create an about menu item for use in this application.
-	**/
-	public AboutJMenuItem createAboutMenuItem() {
-	
-		AboutJMenuItem about = this.getAboutJMenuItem();
-		about.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				
-				//  Load in the application's icon image.
-				Icon appIcon = null;
-				
-				try {
-					URL imgURL = this.getClass().getResource( _resBundle.getString("applicationIconURL") );
-					appIcon = new ImageIcon(imgURL);
-				} catch (Exception ex) {ex.printStackTrace();}
-				
-				if (appIcon == null)
-					//  Use a generic icon since this app can't read it's custom icon.
-					appIcon = UIManager.getIcon("OptionPane.informationIcon");
-				
-				//  Read in the about box text information.
-				String credits = readAboutText(_resBundle.getString("aboutTextURLStr"));
-				
-				String aName = _resBundle.getString("appName");
-				String aVersion = _resBundle.getString("appVersion");
-				String aModDate = _resBundle.getString("appModDate");
-				String copyright = _resBundle.getString("copyright");
-				StandardMacAboutFrame f = new StandardMacAboutFrame(aName, aVersion + " - " + aModDate);
-				f.setApplicationIcon(appIcon);
-				f.setCopyright(copyright);
-				f.setCredits(credits, "text/html");
-				f.setHyperlinkListener(new HyperlinkListener() {
-					public void hyperlinkUpdate(HyperlinkEvent e) {
-						if (e.getEventType() == HyperlinkEvent.EventType.ACTIVATED) {
-							//  Display the selected URL in the default browser for this platform.
-							BareBonesBrowserLaunch.openURL(e.getURL().toString());
-						}
-					}
-				});
-				f.setVisible(true);
-			}
-		});
-		
-		return about;
-	}
+    /**
+     * Create an about menu item for use in this application.
+     */
+    @Override
+    public AboutJMenuItem createAboutMenuItem() {
+
+        AboutJMenuItem about = this.getAboutJMenuItem();
+        about.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+
+                //  Load in the application's icon image.
+                Icon appIcon = null;
+
+                try {
+                    URL imgURL = this.getClass().getResource(_resBundle.getString("applicationIconURL"));
+                    appIcon = new ImageIcon(imgURL);
+                } catch (Exception ex) {
+                    ex.printStackTrace();
+                }
+
+                if (appIcon == null)
+                    //  Use a generic icon since this app can't read it's custom icon.
+                    appIcon = UIManager.getIcon("OptionPane.informationIcon");
+
+                //  Read in the about box text information.
+                String credits = readAboutText(_resBundle.getString("aboutTextURLStr"));
+
+                String aName = _resBundle.getString("appName");
+                String aVersion = _resBundle.getString("appVersion");
+                String aModDate = _resBundle.getString("appModDate");
+                String copyright = _resBundle.getString("copyright");
+                StandardMacAboutFrame f = new StandardMacAboutFrame(aName, aVersion + " - " + aModDate);
+                f.setApplicationIcon(appIcon);
+                f.setCopyright(copyright);
+                f.setCredits(credits, "text/html");
+                f.setHyperlinkListener(new HyperlinkListener() {
+                    @Override
+                    public void hyperlinkUpdate(HyperlinkEvent e) {
+                        if (e.getEventType() == HyperlinkEvent.EventType.ACTIVATED) {
+                            //  Display the selected URL in the default browser for this platform.
+                            BareBonesBrowserLaunch.openURL(e.getURL().toString());
+                        }
+                    }
+                });
+                f.setVisible(true);
+            }
+        });
+
+        return about;
+    }
 
 	/**
 	*  Method that handles reading in the contents of the text region of the about box from a text file.
-	**/
+	*/
 	private String readAboutText(String urlStr) {
-		String text = null;
+		String text;
 		try {
 		
 			URL url = this.getClass().getResource( urlStr);
@@ -433,89 +529,31 @@ public class Atmosphere extends MDIApplication {
 	}
 
 
-	/**
-	*  Format a number for output to a file.
-	*  This method formats the given number using the supplied
-	*  NumberFormat object.  It then adds spaces to the start
-	*  of the formatted number until the string reaches the
-	*  specified length.
-	*
-	*  @param  size   The overall length of the formatted number including
-	*                 the decimal point, minus sign, "E" notation, etc.
-	*  @param  nf     The NumberFormat to use when formatting this number.
-	*  @param  number The number to be formatted.
-	**/
-	private static String formatNumber( int size, NumberFormat nf, float number ) {
-		StringBuffer buffer = new StringBuffer( size );
-		buffer.append( nf.format( number ) );
-		addSpaces( size, buffer );
-		return buffer.toString();
-	}
-
-	/**
-	*  Method that adds spaces to the start of the formatted number
-	*  (or any other string actually) until the string reaches the
-	*  specified length.
-	*
-	*  @param  size   The overall length of the resulting string.  Spaces
-	*                 will be added to the input string until it reaches
-	*                 this length.
-	*  @param  input  The input string to have the spaces added onto.
-	*  @returns A reference to a new string containing the old string padded
-	*           spaces.
-	**/
-	private static String addSpaces( int size, String input ) {
-		StringBuffer buffer = new StringBuffer(size);
-		buffer.append(input);
-		addSpaces(size, buffer);
-		return buffer.toString();
-	}
-
-	/**
-	*  Method that adds spaces to the start of the formatted number
-	*  (or any other string actually) until the string reaches the
-	*  specified length.
-	*
-	*  @param  size   The overall length of the resulting string.  Spaces
-	*                 will be added to the input string until it reaches
-	*                 this length.
-	*  @param  input  The input string buffer to have the spaces added onto.
-	*  @returns The input string buffer is modified, but a reference to it
-	*           is also returned.
-	**/
-	private static StringBuffer addSpaces( int size, StringBuffer input ) {
-		int length = input.length();
-		while ( length < size ) {
-			input.insert( 0, " " );
-			length += 1;
-		}
-		return input;
-	}
-
-
 	//-----------------------------------------------------------------------------------
 	/**
 	*  The main window frame for this application.
-	**/
-	private class AppWindow extends JFrame {
+	*/
+	private class AppWindow extends JFrame implements Observer {
 	
 		//  A database to hold our parameters.
-		private ParamDatabase pdb = new ParamDatabase();
+		private ParamDatabase _pdb = new ParamDatabase();
 	
-		//	The application name.
-		private String _appName = _resBundle.getString("appName");
-		
+        //  Flag indicating that this window has no contents if true.
+        private boolean isEmpty = true;
+        
+        //  Is the application in the process of quitting?
+        private boolean isQuitting = false;
+        
+        
 		/**
 		*  Construct a new AppWindow instance.
-		**/
-		public AppWindow(String aName) throws Exception {
-			super (aName + (++_windowCount>1?" " + String.valueOf(_windowCount):""));
+		*/
+		public AppWindow() throws Exception {
+			super (_resBundle.getString("untitled") + (++_windowCount>1 ? " " + String.valueOf(_windowCount) : ""));
 		
-			//  Have the window dispose of itself when it closes.
-			this.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+			//  Have the window do nothing automatically when it closes.  We handle closing with a WindowListener.
+			this.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
 		
-			this.setSize(WIN_WIDTH,WIN_HEIGHT);
-			
 			//  Create a menu bar for this window.
 			JMenuBar menuBar = createMenuBar(true);
 			setJMenuBar(menuBar);
@@ -550,17 +588,79 @@ public class Atmosphere extends MDIApplication {
 			cp.setLayout(new BorderLayout());
 			
 			// Create an info region at the top.
-			cp.add(layoutInfoRgn(aName, _resBundle.getString("versionTxt") + " " + _resBundle.getString("appVersion"),
+			cp.add(layoutInfoRgn(_resBundle.getString("appName"),
+                    _resBundle.getString("versionTxt") + " " + _resBundle.getString("appVersion"),
 					_resBundle.getString("writtenByTxt") + "  " + _resBundle.getString("appAuthor"),
 					_resBundle.getString("appModDate")), BorderLayout.NORTH);
 
 			//	Add the input parameters to be displayed to the window.
-			cp.add(new ParamDBInputPanel(pdb, pLabels, 3, _resBundle, null), BorderLayout.CENTER);
+			cp.add(new ParamDBInputPanel(_pdb, pLabels, 3, _resBundle, null), BorderLayout.CENTER);
 
 			//  Size the window and position it.
-			AppUtilities.positionWindow( this, WIN_WIDTH, WIN_HEIGHT );
+            this.setSize(WIN_WIDTH, WIN_HEIGHT);
+			this.setLocationByPlatform(true);
+            
+            //  Add a window close listener that asks the user to save any unsaved data.
+            addWindowListener(new WindowAdapter() {
+                @Override
+                public void windowClosing(WindowEvent e) {
+                    if (!isQuitting && MacOSUtilities.isMarkedModified(AppWindow.this)) {
+                        //  Ask the user what they want to do.
+                        int option = showSaveChangesDialog();
+                        if (option == JOptionPane.YES_OPTION) {
+                            //  Save the file.
+                            doSaveAs();
+                            
+                        } else if (option == JOptionPane.CANCEL_OPTION)
+                            return;
+                    }
+                    //  Go ahead and close the window.
+                    AppWindow.this.dispose();
+                }
+            });
+            
+            //	Create a quit listener that asks the user to save any unsaved data.
+            addQuitListener(new QuitListener() {
+                @Override
+                public boolean quit() {
+                    isQuitting = true;
+                    //  Are there any unsaved changes?
+                    if (MacOSUtilities.isMarkedModified(AppWindow.this)) {
+                        //  Ask the user what they want to do.
+                        int option = showSaveChangesDialog();
+                        if (option == JOptionPane.YES_OPTION) {
+                            //  Save the file.
+                            doSaveAs();
+                            
+                        } else if (option == JOptionPane.CANCEL_OPTION) {
+                            isQuitting = false;
+                            return true;    //  Request that the quit be canceled.
+                        }
+                    }
+                    //  Go ahead and quit the application.
+                    return false;
+                }
+            });
+            
 		}
 		
+        /**
+         * Present a dialog asking the user if they want to save any changes.
+         * 
+         * @return The JOptionPane.YES_NO_CANCEL_OPTION option.
+         */
+        private int showSaveChangesDialog() {
+            Object[] options = {_resBundle.getString("saveChangesSave"),
+                _resBundle.getString("dontSaveChanges"),
+                _resBundle.getString("cancel")};
+            int option = JOptionPane.showOptionDialog(AppWindow.this,
+                    _resBundle.getString("saveChangesMsg"),
+                    _resBundle.getString("selectOptionTitle"),
+                    JOptionPane.YES_NO_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE,
+                    null, options, options[0]);
+            return option;
+        }
+        
 
 		/**
 		*  Sets the title for this frame to the specified string.  Also notifies the main
@@ -568,66 +668,68 @@ public class Atmosphere extends MDIApplication {
 		*
 		*  @param  title The title to be displayed in the frame's border.
 		*                A null value is treated as an empty string, "".
-		**/
+		*/
+        @Override
 		public void setTitle(String title) {
 			super.setTitle(title);
 			Atmosphere.this.windowTitleChanged(this);
 		}
 		
-		/**
-		*  Creates and lays out a panel that contains the header information
-		*  and "clear all" button.
-		*
-		*  @param  label1  The primary message to display in the info region.
-		*  @param  label2  The secondary message to display in the info region.
-		*  @return A panel containing the header information and clear all button.
-		**/
-		private JPanel layoutInfoRgn(String label1, String label2, String label3, String label4) {
-			
-			JPanel infoRgnPanel = new JPanel(new BorderLayout());
-			
-			// Place information labels.
-			Box infoPanel1 = new Box(BoxLayout.Y_AXIS);
-			JLabel infoLabel = new JLabel(label1);
-			infoPanel1.add(infoLabel);
-			infoPanel1.add(Box.createVerticalStrut(5));
-			infoLabel = new JLabel(label2);
-			infoPanel1.add(infoLabel);
+        /**
+         * Creates and lays out a panel that contains the header information and "clear
+         * all" button.
+         *
+         * @param label1 The primary message to display in the info region.
+         * @param label2 The secondary message to display in the info region.
+         * @return A panel containing the header information and clear all button.
+         */
+        private JPanel layoutInfoRgn(String label1, String label2, String label3, String label4) {
 
-			Box infoPanel2 = new Box(BoxLayout.Y_AXIS);
-			infoLabel = new JLabel(label3);
-			infoPanel2.add(infoLabel);
-			infoPanel2.add(Box.createVerticalStrut(5));
-			infoLabel = new JLabel(label4);
-			infoPanel2.add(infoLabel);
+            JPanel infoRgnPanel = new JPanel(new BorderLayout());
 
-			Box infoPanel3 = new Box(BoxLayout.X_AXIS);
-			infoPanel3.add(infoPanel1);
-			infoPanel3.add(Box.createHorizontalStrut(40));
-			infoPanel3.add(infoPanel2);
+            // Place information labels.
+            Box infoPanel1 = new Box(BoxLayout.Y_AXIS);
+            JLabel infoLabel = new JLabel(label1);
+            infoPanel1.add(infoLabel);
+            infoPanel1.add(Box.createVerticalStrut(5));
+            infoLabel = new JLabel(label2);
+            infoPanel1.add(infoLabel);
 
-			infoRgnPanel.add("West", infoPanel3);
-			
-			//	Place Clear button.
-			JButton clearAllButton = new JButton("Clear All");
-			clearAllButton.addActionListener(new ActionListener() {
-					public void actionPerformed( ActionEvent evt ) {
-						AutoParam.clearAllParams(pdb);
-					}
-				});
-			clearAllButton.setToolTipText("Resets all the parameters in this window.");
-			infoRgnPanel.add("East", clearAllButton);
-			
-			infoRgnPanel.setBorder(new EmptyBorder(10,20,10,20));
-			
-			return infoRgnPanel;
-		}
-		
+            Box infoPanel2 = new Box(BoxLayout.Y_AXIS);
+            infoLabel = new JLabel(label3);
+            infoPanel2.add(infoLabel);
+            infoPanel2.add(Box.createVerticalStrut(5));
+            infoLabel = new JLabel(label4);
+            infoPanel2.add(infoLabel);
+
+            Box infoPanel3 = new Box(BoxLayout.X_AXIS);
+            infoPanel3.add(infoPanel1);
+            infoPanel3.add(Box.createHorizontalStrut(40));
+            infoPanel3.add(infoPanel2);
+
+            infoRgnPanel.add(infoPanel3, BorderLayout.WEST);
+
+            //	Place Clear button.
+            JButton clearAllButton = new JButton(_resBundle.getString("clearAllBtnStr"));
+            clearAllButton.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent evt) {
+                    AutoParam.clearAllParams(_pdb);
+                }
+            });
+            clearAllButton.setToolTipText(_resBundle.getString("clearAllToolTip"));
+            infoRgnPanel.add(clearAllButton, BorderLayout.EAST);
+
+            infoRgnPanel.setBorder(new EmptyBorder(10, 20, 10, 20));
+
+            return infoRgnPanel;
+        }
+
 		
 		/**
 		*  Initialize all the parameter objects used by this program.
-		**/
-		public void initParams() throws Exception {
+		*/
+		private void initParams() throws Exception {
 			GeneralFormat   nf = new GeneralFormat();
 			
 			//  Create lists of units according to type.
@@ -692,7 +794,7 @@ public class Atmosphere extends MDIApplication {
 			methodLst[4] = new hfn_VE_VC("VE", "VC");
 			// Create the new parameter object.
 			URL imgURL = getResource("altLabelImg");
-			AutoParam aParam = new AutoParam("altitude", imgURL, NonSI.FOOT, methodLst, pdb );
+			AutoParam aParam = new AutoParam("altitude", imgURL, NonSI.FOOT, methodLst, _pdb );
 			//	Add list of available units to the parameter.
 			aParam.setAvailUnits(lengthUnits);
 			//	Add a verifier method for this parameter.
@@ -701,7 +803,8 @@ public class Atmosphere extends MDIApplication {
 			aParam.setNumberFormat(nf);
 			//	Add help information for this parameter.
 			aParam.setHelp(helpIconURL, getHelp("altitude.html"));
-			aParam.setDescription("Geometric altitude above the Mean Sea Level.");
+			aParam.setDescription(_resBundle.getString("altToolTip"));
+            aParam.addObserver(this);   //  Add this window as an observer.
 			
 			
 		//	theta parameter
@@ -710,11 +813,12 @@ public class Atmosphere extends MDIApplication {
 			methodLst[1] = new thetafn_T("T");
 			methodLst[2] = new thetafn_a("a");
 			imgURL = getResource("thetaLabelImg");
-			aParam = new AutoParam("theta", imgURL, Dimensionless.UNIT, methodLst, pdb );
+			aParam = new AutoParam("theta", imgURL, Dimensionless.UNIT, methodLst, _pdb );
 			aParam.setParamVerifier( new ThetaVerifier() );
 			aParam.setNumberFormat(nf);
 			aParam.setHelp(helpIconURL, getHelp("theta.html"));
-			aParam.setDescription("Ratio of static temperature at altitude to that at sea level.");
+			aParam.setDescription(_resBundle.getString("thetaToolTip"));
+            aParam.addObserver(this);   //  Add this window as an observer.
 			
 
 		//	delta parameter
@@ -723,11 +827,12 @@ public class Atmosphere extends MDIApplication {
 			methodLst[1] = new deltafn_P("P");
 			methodLst[2] = new deltafn_VC_M("VC", "M");
 			imgURL = getResource("deltaLabelImg");
-			aParam = new AutoParam("delta", imgURL, Dimensionless.UNIT, methodLst, pdb );
+			aParam = new AutoParam("delta", imgURL, Dimensionless.UNIT, methodLst, _pdb );
 			aParam.setParamVerifier( new DeltaVerifier() );
 			aParam.setNumberFormat(nf);
 			aParam.setHelp(helpIconURL, getHelp("delta.html"));
-			aParam.setDescription("Ratio of static pressure at altitude to that at sea level.");
+			aParam.setDescription(_resBundle.getString("deltaToolTip"));
+            aParam.addObserver(this);   //  Add this window as an observer.
 
 
 		//	sigma parameter
@@ -736,11 +841,12 @@ public class Atmosphere extends MDIApplication {
 			methodLst[1] = new sigmafn_rho("rho");
 			methodLst[2] = new sigmafn_VE_VT("VE", "VT");
 			imgURL = getResource("sigmaLabelImg");
-			aParam = new AutoParam("sigma", imgURL, Dimensionless.UNIT, methodLst, pdb );
+			aParam = new AutoParam("sigma", imgURL, Dimensionless.UNIT, methodLst, _pdb );
 			aParam.setParamVerifier( new SigmaVerifier() );
 			aParam.setNumberFormat(nf);
 			aParam.setHelp(helpIconURL, getHelp("sigma.html"));
-			aParam.setDescription("Ratio of static density at altitude to that at sea level.");
+			aParam.setDescription(_resBundle.getString("sigmaToolTip"));
+            aParam.addObserver(this);   //  Add this window as an observer.
 
 
 		//	density parameter
@@ -748,12 +854,13 @@ public class Atmosphere extends MDIApplication {
 			methodLst[0] = new rhofn_sigma("sigma");
 			methodLst[1] = new rhofn_M_rhoT("M", "rhoT");
 			imgURL = getResource("rhoLabelImg");
-			aParam = new AutoParam("rho", imgURL, SLUG_PER_CUBIC_FOOT, methodLst, pdb );
+			aParam = new AutoParam("rho", imgURL, SLUG_PER_CUBIC_FOOT, methodLst, _pdb );
 			aParam.setAvailUnits(densUnits);
 			aParam.setNumberFormat(nf);
 			aParam.setParamVerifier( new DensityVerifier() );
 			aParam.setHelp(helpIconURL, getHelp("rho.html"));
-			aParam.setDescription("Local static air density.");
+			aParam.setDescription(_resBundle.getString("rhoToolTip"));
+            aParam.addObserver(this);   //  Add this window as an observer.
 
 
 		//	pressure parameter
@@ -761,12 +868,13 @@ public class Atmosphere extends MDIApplication {
 			methodLst[0] = new Pfn_delta("delta");
 			methodLst[1] = new Pfn_PT_M("PT", "M");
 			imgURL = getResource("PLabelImg");
-			aParam = new AutoParam("P", imgURL, PSF, methodLst, pdb );
+			aParam = new AutoParam("P", imgURL, PSF, methodLst, _pdb );
 			aParam.setAvailUnits(presUnits);
 			aParam.setParamVerifier( new PressureVerifier() );
 			aParam.setNumberFormat(nf);
 			aParam.setHelp(helpIconURL, getHelp("P.html"));
-			aParam.setDescription("Local static air pressure.");
+			aParam.setDescription(_resBundle.getString("PresToolTip"));
+            aParam.addObserver(this);   //  Add this window as an observer.
 
 
 		//	temperature parameter
@@ -774,12 +882,13 @@ public class Atmosphere extends MDIApplication {
 			methodLst[0] = new Tfn_theta("theta");
 			methodLst[1] = new Tfn_M_TT("M", "TT");
 			imgURL = getResource("TLabelImg");
-			aParam = new AutoParam("T", imgURL, NonSI.FAHRENHEIT, methodLst, pdb );
+			aParam = new AutoParam("T", imgURL, NonSI.FAHRENHEIT, methodLst, _pdb );
 			aParam.setAvailUnits(tempUnits);
 			aParam.setParamVerifier( new TemperatureVerifier() );
 			aParam.setNumberFormat(nf);
 			aParam.setHelp(helpIconURL, getHelp("T.html"));
-			aParam.setDescription("Local static air temperature.");
+			aParam.setDescription(_resBundle.getString("TempToolTip"));
+            aParam.addObserver(this);   //  Add this window as an observer.
 
 
 		//	speed of sound parameter
@@ -787,12 +896,13 @@ public class Atmosphere extends MDIApplication {
 			methodLst[0] = new afn_theta("theta");
 			methodLst[1] = new afn_VT_M("VT", "M");
 			imgURL = getResource("aLabelImg");
-			aParam = new AutoParam("a", imgURL, NonSI.KNOT, methodLst, pdb );
+			aParam = new AutoParam("a", imgURL, NonSI.KNOT, methodLst, _pdb );
 			aParam.setAvailUnits(spdUnits);
 			aParam.setParamVerifier( new SpeedOfSoundVerifier() );
 			aParam.setNumberFormat(nf);
 			aParam.setHelp(helpIconURL, getHelp("a.html"));
-			aParam.setDescription("Local speed of sound.");
+			aParam.setDescription(_resBundle.getString("SpdSndToolTip"));
+            aParam.addObserver(this);   //  Add this window as an observer.
 
 
 		//	Mach number parameter
@@ -803,10 +913,11 @@ public class Atmosphere extends MDIApplication {
 			methodLst[3] = new Mfn_rhoT_rho("rhoT", "rho");
 			methodLst[4] = new Mfn_VC_delta("VC", "delta");
 			imgURL = getResource("machLabelImg");
-			aParam = new AutoParam("M", imgURL, Dimensionless.UNIT, methodLst, pdb );
+			aParam = new AutoParam("M", imgURL, Dimensionless.UNIT, methodLst, _pdb );
 			aParam.setNumberFormat(nf);
 			aParam.setHelp(helpIconURL, getHelp("Mach.html"));
-			aParam.setDescription("Mach number (ratio of true airspeed to local speed of sound).");
+			aParam.setDescription(_resBundle.getString("MachToolTip"));
+            aParam.addObserver(this);   //  Add this window as an observer.
 
 
 		//	True airspeed parameter
@@ -814,12 +925,13 @@ public class Atmosphere extends MDIApplication {
 			methodLst[0] = new VTfn_M_a("M", "a");
 			methodLst[1] = new VTfn_VE_sigma("VE", "sigma");
 			imgURL = getResource("VTLabelImg");
-			aParam = new AutoParam("VT", imgURL, NonSI.KNOT, methodLst, pdb );
+			aParam = new AutoParam("VT", imgURL, NonSI.KNOT, methodLst, _pdb );
 			aParam.setAvailUnits(spdUnits);
-			aParam.setParamVerifier( new VTVerifier(pdb, "VC", "VE") );
+			aParam.setParamVerifier( new VTVerifier(_pdb, "VC", "VE") );
 			aParam.setNumberFormat(nf);
 			aParam.setHelp(helpIconURL, getHelp("VT.html"));
-			aParam.setDescription("True airspeed (speed of air molecules past vehicle).");
+			aParam.setDescription(_resBundle.getString("VTToolTip"));
+            aParam.addObserver(this);   //  Add this window as an observer.
 
 
 		//	Equivalent airspeed parameter
@@ -827,93 +939,101 @@ public class Atmosphere extends MDIApplication {
 			methodLst[0] = new VEfn_VT_sigma("VT", "sigma");
 			methodLst[1] = new VEfn_qbar("qbar");
 			imgURL = getResource("VELabelImg");
-			aParam = new AutoParam("VE", imgURL, NonSI.KNOT, methodLst, pdb );
+			aParam = new AutoParam("VE", imgURL, NonSI.KNOT, methodLst, _pdb );
 			aParam.setAvailUnits(spdUnits);
-			aParam.setParamVerifier( new VEVerifier(pdb, "VC", "VT") );
+			aParam.setParamVerifier( new VEVerifier(_pdb, "VC", "VT") );
 			aParam.setNumberFormat(nf);
 			aParam.setHelp(helpIconURL, getHelp("VE.html"));
-			aParam.setDescription("Equivalent airspeed (speed at SL to get the same dynamic pressure).");
+			aParam.setDescription(_resBundle.getString("VEToolTip"));
+            aParam.addObserver(this);   //  Add this window as an observer.
 
 
 		//	Calibrated airspeed parameter
 			ParamMethod method = new VCfn_PT_P("PT", "P");
 			imgURL = getResource("VCLabelImg");
-			aParam = new AutoParam("VC", imgURL, NonSI.KNOT, method, pdb );
+			aParam = new AutoParam("VC", imgURL, NonSI.KNOT, method, _pdb );
 			aParam.setAvailUnits(spdUnits);
-			aParam.setParamVerifier( new VCVerifier(pdb, "VE", "VT") );
+			aParam.setParamVerifier( new VCVerifier(_pdb, "VE", "VT") );
 			aParam.setNumberFormat(nf);
 			aParam.setHelp(helpIconURL, getHelp("VC.html"));
-			aParam.setDescription("Calibrated airspeed (as would be measured from a pitot tube airspeed sensor).");
+			aParam.setDescription(_resBundle.getString("VCToolTip"));
+            aParam.addObserver(this);   //  Add this window as an observer.
 
 
 		//	Dynamic pressure parameter
 			method = new qbarfn_VE("VE");
 			imgURL = getResource("qbarLabelImg");
-			aParam = new AutoParam("qbar", imgURL, PSF, method, pdb);
+			aParam = new AutoParam("qbar", imgURL, PSF, method, _pdb);
 			aParam.setNumberFormat(nf);
 			aParam.setAvailUnits(presUnits);
 			aParam.setHelp(helpIconURL, getHelp("qbar.html"));
-			aParam.setDescription("Dynamic pressure.");
+			aParam.setDescription(_resBundle.getString("qbarToolTip"));
+            aParam.addObserver(this);   //  Add this window as an observer.
 
 
 		//	Total Pressure parameter
 			method = new PTfn_M_P("M", "P");
 			imgURL = getResource("PTLabelImg");
-			aParam = new AutoParam("PT", imgURL, PSF, method, pdb );
+			aParam = new AutoParam("PT", imgURL, PSF, method, _pdb );
 			aParam.setNumberFormat(nf);
 			aParam.setAvailUnits(presUnits);
 			aParam.setHelp(helpIconURL, getHelp("PT.html"));
-			aParam.setDescription("Total or stagnation pressure.");
+			aParam.setDescription(_resBundle.getString("PTToolTip"));
+            aParam.addObserver(this);   //  Add this window as an observer.
 
 
 		//	Total Temperature parameter
 			method = new TTfn_M_T("M", "T");
 			imgURL = getResource("TTLabelImg");
-			aParam = new AutoParam("TT", imgURL, NonSI.FAHRENHEIT, method, pdb );
+			aParam = new AutoParam("TT", imgURL, NonSI.FAHRENHEIT, method, _pdb );
 			aParam.setNumberFormat(nf);
 			aParam.setAvailUnits(tempUnits);
 			aParam.setHelp(helpIconURL, getHelp("TT.html"));
-			aParam.setDescription("Total or stagnation temperature.");
+			aParam.setDescription(_resBundle.getString("TTToolTip"));
+            aParam.addObserver(this);   //  Add this window as an observer.
 
 
 		//	Total Density parameter
 			method = new rhoTfn_M_rho("M", "rho");
 			imgURL = getResource("rhoTLabelImg");
-			aParam = new AutoParam("rhoT", imgURL, SLUG_PER_CUBIC_FOOT, method, pdb );
+			aParam = new AutoParam("rhoT", imgURL, SLUG_PER_CUBIC_FOOT, method, _pdb );
 			aParam.setAvailUnits(densUnits);
 			aParam.setNumberFormat(nf);
 			aParam.setHelp(helpIconURL, getHelp("rhoT.html"));
-			aParam.setDescription("Total or stagnation density.");
+			aParam.setDescription(_resBundle.getString("rhoTToolTip"));
+            aParam.addObserver(this);   //  Add this window as an observer.
 
 
 		//	Dynamic Viscosity parameter
 			method = new mufn_theta("theta");
 			imgURL = getResource("muLabelImg");
-			aParam = new AutoParam("mu", imgURL, POUND_PER_FOOTSECOND, method, pdb );
+			aParam = new AutoParam("mu", imgURL, POUND_PER_FOOTSECOND, method, _pdb );
 			aParam.setAvailUnits(viscUnits);
 			aParam.setNumberFormat(nf);
 			aParam.setHelp(helpIconURL, getHelp("mu.html"));
-			aParam.setDescription("Dynamic viscosity of the air.");
+			aParam.setDescription(_resBundle.getString("muToolTip"));
+            aParam.addObserver(this);   //  Add this window as an observer.
 
 
 		//	Reynolds number per unit length parameter
 			method = new RePerLfn_rho_VT_mu("rho", "VT", "mu");
 			imgURL = getResource("ReplLabelImg");
-			aParam = new AutoParam("Re/l", imgURL, NonSI.FOOT.inverse(), method, pdb );
+			aParam = new AutoParam("Re/l", imgURL, NonSI.FOOT.inverse(), method, _pdb );
 			aParam.setAvailUnits(invLUnits);
 			aParam.setNumberFormat(nf);
 			aParam.setHelp(helpIconURL, getHelp("Repl.html"));
-			aParam.setDescription("Reynolds number per unit length.");
+			aParam.setDescription(_resBundle.getString("ReLToolTip"));
+            aParam.addObserver(this);   //  Add this window as an observer.
 
 			//	Have each parameter link up with the parameters that it depends on.
-			AutoParam.linkAllParams(pdb);
+			AutoParam.linkAllParams(_pdb);
 			
 		}
 
 		/**
 		*  Method that uses the Java class loader to return the URL to a resource with the
 		*  specified resource bundle item name.
-		**/
+		*/
 		private URL getResource(String resName) {
 			return this.getClass().getResource(_resBundle.getString(resName));
 		}
@@ -921,93 +1041,212 @@ public class Atmosphere extends MDIApplication {
 		/**
 		*  Method that returns a help method which loads the specified web page from
 		*  the "help" sub-directory in the application's JAR file.
-		**/
+		*/
 		private BrowserHelp getHelp(String fileName) throws FileNotFoundException, MalformedURLException {
 			URL helpURL = getHelpFileURL(fileName);
 			BrowserHelp help = new BrowserHelp(helpURL);
 			return help;
 		}
 		
-		/**
-		*  Asks the user to select an output file and writes the parameters to it.
-		**/
-		void doSaveAs() {
-			// Bring up a file chooser.
-			FileDialog fd = new FileDialog( this, "Enter a name for the data file", FileDialog.SAVE );
-			fd.setVisible(true);
-			String fileName = fd.getFile();
-			if ( fileName != null ) {
-
-				// The user has supplied a file name/path.
-				File theFile = new File( fd.getDirectory(), fileName );
-				
-				// Write out the values of all the parameters to a text file.
-				writeParamDB(theFile);
-			}
-		}
+        /**
+         * Called automatically by the Observable notification system when one of the
+         * parameters this window is dependent on has changed.
+         *
+         * @param o The object being observed
+         * @param arg The object that this window depends on that has changed.
+         */
+        @Override
+        public void update(Observable o, Object arg) {
+            //  Mark the window as having been modified.
+            MacOSUtilities.setModifiedMark(this, true);
+            isEmpty = false;
+        }
+        
+        /**
+         * Returns true if this window is blank or empty.
+         */
+        public boolean isEmpty() {
+            return isEmpty;
+        }
+        
+        /**
+         * Asks the user to select an output file and writes the parameters to it.
+         */
+        void doSaveAs() {
+            // Bring up a file chooser.
+            String extension = _resBundle.getString("extension");
+            ExtFilenameFilter fnFilter = new ExtFilenameFilter(extension);
+            String msg = _resBundle.getString("fileSaveDialog").replace("<TYPE/>", "atmosphere model");
+            String name=_resBundle.getString("untitled");
+            String dir=null;
+            File theFile = MacOSUtilities.getProxyIcon(this);
+            if (theFile != null) {
+                name = theFile.getName();
+                dir = theFile.getParent();
+            }
+            theFile = AppUtilities.selectFile4Save(this, msg, dir, name,
+                    fnFilter, extension, _resBundle.getString("fileExists1"), _resBundle.getString("fileExists2"));
+            
+            if (theFile != null) {
+                // Write out the values of all the parameters to an XML file.
+                saveFile(theFile);
+            }
+        }
+        
 		
-		/**
-		*  Method that writes out all the parameters in the parameter database
-		*  to the specified text file.
-		**/
-		private void writeParamDB(File theFile) {
-		
-			try {
-				//	Create a writer accessing the file.
-				BufferedWriter out = new BufferedWriter(new FileWriter(theFile));
-				
-				//	Write out a header.
-				out.write("//  File created by:  " + _resBundle.getString("appName") + ", " + _resBundle.getString("appVersion"));
-				out.newLine();
-				out.write("//  Date written:  " + DateFormat.getDateTimeInstance().format( new Date() ));
-				out.newLine();
-				out.newLine();
-				
-				// Now loop over all the parameters and write out each one.
-				int length = pLabels.length;
-				for (int i=0; i < length; ++i) {
-					AutoParam theParam = (AutoParam) pdb.get(pLabels[i]);
-					
-					if (theParam.isDefined()) {
-						//	Get an appropriate number format.
-						NumberFormat nf = theParam.getNumberFormat();
-						if (nf == null)
-							nf = NumberFormat.getInstance();
-					
-						//	Get the label for the parameter.
-						String label = theParam.getLabel();
-					
-						//	Get the units for the parameter.
-						Unit unit = theParam.getUnit();
-					
-						//	Write out the parameter.
-						if (theParam.isManuallyInput())
-							out.write("Input   ");
-						else
-							out.write("        ");
+        /**
+         * Method that writes out all the parameters in the parameter database to the
+         * specified XML file.
+         */
+        public void saveFile(File theFile) {
 
-						out.write( addSpaces(16, label + " = ") );
-						out.write( theParam.toString() );
-						out.newLine();
+            try {
+                //  Create a list of comments (for human reader consumption).
+                FastTable<String> comments = FastTable.newInstance();
+                comments.add("File created by:  " + _resBundle.getString("appName") + ", " + _resBundle.getString("appVersion"));
+                comments.add("Date written:  " + DateFormat.getDateTimeInstance().format(new Date()));
 
-					}
-				}
+                //  Sort the parameter database into input and output parameters.
+                ParamDatabase inputs = new ParamDatabase();
+                ParamDatabase outputs = new ParamDatabase();
+                for (Param param : _pdb) {
+                    AutoParam aParam = (AutoParam) param;
+                    if (aParam.isManuallyInput())
+                        inputs.put(aParam.getLabel(), aParam);
+                    else
+                        outputs.put(aParam.getLabel(), aParam);
+                }
 
-				//	Close the writer now that we are done with it.
-				out.close();
-				
-			} catch (IOException e) {
-				JOptionPane.showMessageDialog( this, e.toString(), "I/O Error",
-							JOptionPane.ERROR_MESSAGE );
-				
-			} catch (Throwable e) {
-				System.err.println("Error:  " + e);
-				e.printStackTrace();
-				JOptionPane.showMessageDialog( this, e.toString(), "Unknown Error",
-							JOptionPane.ERROR_MESSAGE );
-			}
-		}
+                //	Create an XML writer accessing the file.
+                XMLObjectWriter writer = XMLObjectWriter.newInstance(new FileOutputStream(theFile));
+                writer.setBinding(new AtmosXMLBinding());
+                writer.setIndentation("\t");
 
-	}   //  end class AppWindow
+                //  Write out the comments.
+                writer.write(comments, "Comments", FastTable.class);
+
+                //  Write out the input parameters.
+                writer.write(inputs, "Inputs", ParamDatabase.class);
+
+                //  Write out the output parameters.
+                writer.write(outputs, "Outputs", ParamDatabase.class);
+
+                //  Close the output stream.
+                writer.close();
+
+                //  Change the title of the window to the saved file name.
+                this.setTitle(theFile.getName());
+                
+                //  Change the window decorations.
+                MacOSUtilities.setModifiedMark(this, false);
+                MacOSUtilities.setProxyIcon(this, theFile);
+                isEmpty = false;
+                
+            } catch (IOException e) {
+                JOptionPane.showMessageDialog(this, e.toString(), _resBundle.getString("ioErrorTitle"),
+                        JOptionPane.ERROR_MESSAGE);
+
+            } catch (Throwable e) {
+                System.err.println("Error:  " + e);
+                e.printStackTrace();
+                JOptionPane.showMessageDialog(this, e.toString(), _resBundle.getString("unexpectedTitle"),
+                        JOptionPane.ERROR_MESSAGE);
+            }
+        }
+
+        /**
+         * Read in a wgeom file and store the input parameters in this window's parameter database.
+         * 
+         * @param theFile A reference to the wgeom file being read in.
+         */
+        void readFile(File theFile) throws IOException, XMLStreamException {
+            
+            //  Create an XML reader accessing the file.
+            XMLObjectReader reader = XMLObjectReader.newInstance(new FileInputStream(theFile));
+            reader.setBinding(new AtmosXMLBinding());
+            
+            //  Read in the comment section (but ignore it).
+            reader.read("Comments", FastTable.class);
+            
+            //  Read in the input parameters (which get stored in _pdb by the WingGeomXMLBinding class).
+            reader.read("Inputs", ParamDatabase.class);
+            
+            //  Close the input stream.
+            reader.close();
+            
+            //  Change the title of the window to the save file name.
+            this.setTitle(theFile.getName());
+
+            //  Change the window decorations.
+            MacOSUtilities.setModifiedMark(this, false);
+            MacOSUtilities.setProxyIcon(this, theFile);
+        }
+        
+        /**
+         * A custom XMLBinding that processes ParamDatabase and Param objects.
+         */
+        private class AtmosXMLBinding extends XMLBinding {
+
+            /**
+             * A custom XML format for Param objects that saves only the label and the
+             * underlying Parameter object. Everything else in a Param instance in this
+             * application is invariant (can't be changed by the user).  New instances
+             * are returned from the already existing parameter database associated with
+             * this window and when data is read in from XML the already existing
+             * parameters are modified with the values from the file.
+             */
+            private final XMLFormat<Param> paramXML = new XMLFormat<Param>(null) {
+                @Override
+                public Param newInstance(Class<Param> cls, XMLFormat.InputElement xml) throws XMLStreamException {
+                    String label = xml.getAttribute("label", "");
+                    
+                    //  Return an already existing Param object with the specified label.
+                    return _pdb.get(label);
+                }
+
+                @Override
+                public void read(XMLFormat.InputElement xml, Param obj) throws XMLStreamException {
+                    //  Read in the Parameter instance.
+                    Parameter p = (Parameter) xml.getNext();
+                    
+                    //  Modify the input Param object with the new Parameter value.
+                    AutoParam param = (AutoParam)obj;
+                    param.makeManuallyInput();
+                    param.set(p);
+                    param.updateChildren();
+                }
+
+                @Override
+                public void write(Param obj, XMLFormat.OutputElement xml) throws XMLStreamException {
+                    //  Write out the label as an attribute.
+                    xml.setAttribute("label", obj.getLabel());
+                    
+                    //  Write out the underlying Parameter object as the data.
+                    xml.add(obj.get());
+                }
+            };
+            
+            /**
+             * Set up an XML Binding they way we want for this application.
+             */
+            public AtmosXMLBinding() {
+                setAlias(String.class, "String");
+                setAlias(Parameter.class, "Parameter");
+                setAlias(AutoParam.class, "Param");
+            }
+
+            /**
+             * Override the getFormat() method in order to provide a custom formatter for
+             * any Param type objects.
+             */
+            @Override
+            public <T> XMLFormat<T> getFormat(Class<T> cls) {
+                if (Param.class.isAssignableFrom(cls))
+                    return (XMLFormat<T>) paramXML;
+                return super.getFormat(cls);
+            }
+        }   //  end class AtmosXMLBinding
+        
+    }   //  end class AppWindow
 	
 }   //  end class Atmosphere
