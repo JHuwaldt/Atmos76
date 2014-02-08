@@ -597,8 +597,7 @@ public class Atmosphere extends MDIApplication {
 			cp.add(new ParamDBInputPanel(_pdb, pLabels, 3, _resBundle, null), BorderLayout.CENTER);
 
 			//  Size the window and position it.
-            this.setSize(WIN_WIDTH, WIN_HEIGHT);
-			this.setLocationByPlatform(true);
+			AppUtilities.positionWindow(this, WIN_WIDTH, WIN_HEIGHT);
             
             //  Add a window close listener that asks the user to save any unsaved data.
             addWindowListener(new WindowAdapter() {
@@ -650,6 +649,7 @@ public class Atmosphere extends MDIApplication {
          * @return The JOptionPane.YES_NO_CANCEL_OPTION option.
          */
         private int showSaveChangesDialog() {
+            AppWindow.this.setVisible(true);
             Object[] options = {_resBundle.getString("saveChangesSave"),
                 _resBundle.getString("dontSaveChanges"),
                 _resBundle.getString("cancel")};
