@@ -18,68 +18,81 @@
  *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
  *  Or visit:  http://www.gnu.org/licenses/gpl.html
  */
-import java.awt.Frame;
-import java.awt.Container;
+import com.centerkey.utils.BareBonesBrowserLaunch;
+import jahuwaldt.io.ExtFilenameFilter;
+import jahuwaldt.io.FileUtils;
+import jahuwaldt.io.JarUtils;
+import jahuwaldt.js.ParamTools.AutoParam;
+import jahuwaldt.js.ParamTools.Param;
+import jahuwaldt.js.ParamTools.ParamDBInputPanel;
+import jahuwaldt.js.ParamTools.ParamDatabase;
+import jahuwaldt.js.ParamTools.ParamException;
+import jahuwaldt.js.ParamTools.ParamMethod;
+import jahuwaldt.js.param.Parameter;
+import jahuwaldt.js.pmethods.stdatmos.*;
+import jahuwaldt.swing.AppUtilities;
+import jahuwaldt.swing.MDIApplication;
+import jahuwaldt.swing.MacOSUtilities;
+import jahuwaldt.swing.QuitListener;
+import jahuwaldt.swing.SplashScreen;
+import jahuwaldt.util.BrowserHelp;
+import jahuwaldt.util.GeneralFormat;
 import java.awt.BorderLayout;
+import java.awt.Container;
 import java.awt.FileDialog;
-import java.awt.event.ActionListener;
+import java.awt.Frame;
 import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
-import java.util.Date;
-import java.util.List;
-import java.util.ArrayList;
-import java.util.ResourceBundle;
-import java.util.jar.JarEntry;
-import java.util.Observable;
-import java.util.Observer;
-import java.text.DateFormat;
-import java.net.URL;
-import java.net.MalformedURLException;
 import java.io.File;
-import java.io.IOException;
+import java.io.FileInputStream;
 import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.StringWriter;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import javax.swing.*;
+import java.net.MalformedURLException;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.text.DateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Observable;
+import java.util.Observer;
+import java.util.ResourceBundle;
+import java.util.jar.JarEntry;
+import javax.measure.quantity.Dimensionless;
+import javax.measure.unit.NonSI;
+import javax.measure.unit.SI;
+import javax.measure.unit.Unit;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.Icon;
+import javax.swing.ImageIcon;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JMenu;
+import javax.swing.JMenuBar;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.UIManager;
+import javax.swing.WindowConstants;
 import javax.swing.border.EmptyBorder;
 import javax.swing.event.HyperlinkEvent;
 import javax.swing.event.HyperlinkListener;
-
-import javax.measure.quantity.Dimensionless;
-import javax.measure.unit.Unit;
-import javax.measure.unit.SI;
-import javax.measure.unit.NonSI;
-
 import javolution.util.FastTable;
 import javolution.xml.XMLBinding;
 import javolution.xml.XMLFormat;
 import javolution.xml.XMLObjectReader;
 import javolution.xml.XMLObjectWriter;
 import javolution.xml.stream.XMLStreamException;
-
-import com.centerkey.utils.BareBonesBrowserLaunch;
-import jahuwaldt.io.ExtFilenameFilter;
-
-import net.roydesign.app.QuitJMenuItem;
 import net.roydesign.app.AboutJMenuItem;
+import net.roydesign.app.QuitJMenuItem;
 import net.roydesign.ui.StandardMacAboutFrame;
-
-import jahuwaldt.swing.MDIApplication;
-import jahuwaldt.swing.AppUtilities;
-import jahuwaldt.swing.SplashScreen;
-import jahuwaldt.swing.QuitListener;
-import jahuwaldt.swing.MacOSUtilities;
-import jahuwaldt.util.GeneralFormat;
-import jahuwaldt.util.BrowserHelp;
-import jahuwaldt.io.FileUtils;
-import jahuwaldt.io.JarUtils;
-import jahuwaldt.js.ParamTools.*;
-import jahuwaldt.js.param.Parameter;
-import jahuwaldt.js.pmethods.stdatmos.*;
 
 
 /**
@@ -88,7 +101,7 @@ import jahuwaldt.js.pmethods.stdatmos.*;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: September 29, 1998
- * @version February 4, 2014
+ * @version March 9, 2014
  */
 public class Atmosphere extends MDIApplication {
 	private static final short	WIN_WIDTH = 740;					//	Application frame width & height.
@@ -506,7 +519,7 @@ public class Atmosphere extends MDIApplication {
 		
 			URL url = this.getClass().getResource( urlStr);
 			
-			InputStreamReader reader = new InputStreamReader( url.openStream() );
+			InputStreamReader reader = new InputStreamReader( url.openStream(), StandardCharsets.UTF_8 );
 			StringWriter writer = new StringWriter();
 			int character = reader.read();
 			while (character != -1) {
