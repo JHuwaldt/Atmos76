@@ -55,7 +55,6 @@ import java.io.InputStreamReader;
 import java.io.StringWriter;
 import java.net.MalformedURLException;
 import java.net.URL;
-import java.nio.charset.StandardCharsets;
 import java.text.DateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -101,7 +100,7 @@ import net.roydesign.ui.StandardMacAboutFrame;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: September 29, 1998
- * @version March 9, 2014
+ * @version April 26, 2014
  */
 public class Atmosphere extends MDIApplication {
 	private static final short	WIN_WIDTH = 740;					//	Application frame width & height.
@@ -473,7 +472,7 @@ public class Atmosphere extends MDIApplication {
                 Icon appIcon = null;
 
                 try {
-                    URL imgURL = this.getClass().getResource(_resBundle.getString("applicationIconURL"));
+                    URL imgURL = ClassLoader.getSystemResource(_resBundle.getString("applicationIconURL"));
                     appIcon = new ImageIcon(imgURL);
                 } catch (Exception ex) {
                     ex.printStackTrace();
@@ -517,9 +516,9 @@ public class Atmosphere extends MDIApplication {
 		String text;
 		try {
 		
-			URL url = this.getClass().getResource( urlStr);
+			URL url = ClassLoader.getSystemResource(urlStr);
 			
-			InputStreamReader reader = new InputStreamReader( url.openStream(), StandardCharsets.UTF_8 );
+			InputStreamReader reader = new InputStreamReader( url.openStream(), "UTF-8" );
 			StringWriter writer = new StringWriter();
 			int character = reader.read();
 			while (character != -1) {
