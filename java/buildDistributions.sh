@@ -14,7 +14,8 @@ cp Licenses/*.* $DEST_DIR/Licenses/.
 cp dist/Atmosphere.jar $DEST_DIR/.
 cp README.txt $DEST_DIR/.
 fold -s $DEST_DIR/README.txt > $DEST_DIR/tmp.txt
-mv $DEST_DIR/tmp.txt $DEST_DIR/README.txt
+unix2dos -n $DEST_DIR/tmp.txt $DEST_DIR/README.txt
+rm $DEST_DIR/tmp.txt
 cd dist
 rm $DEST_FILE_PFX.zip &>/dev/null
 zip -9 -l -r $DEST_FILE_PFX $DEST_FILE_PFX
