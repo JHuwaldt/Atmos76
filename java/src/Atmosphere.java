@@ -105,6 +105,7 @@ import java.io.StringWriter;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.text.DateFormat;
+import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -150,7 +151,7 @@ import net.roydesign.ui.StandardMacAboutFrame;
  * <p>Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt Date: September 29, 1998
- * @version January 10, 2015
+ * @version June 15, 2015
  */
 public class Atmosphere extends MDIApplication {
     private static final short WIN_WIDTH = 740;     // Application frame width & height.
@@ -1152,7 +1153,7 @@ public class Atmosphere extends MDIApplication {
             // Bring up a file chooser.
             String extension = _resBundle.getString("extension");
             ExtFilenameFilter fnFilter = new ExtFilenameFilter(extension);
-            String msg = _resBundle.getString("fileSaveDialog").replace("<TYPE/>", "atmosphere model");
+            String msg = MessageFormat.format(_resBundle.getString("fileSaveDialogMsg"),"atmosphere model");
             String name = _resBundle.getString("untitled");
             String dir = null;
             File theFile = MacOSUtilities.getProxyIcon(this);
@@ -1161,7 +1162,8 @@ public class Atmosphere extends MDIApplication {
                 dir = theFile.getParent();
             }
             theFile = AppUtilities.selectFile4Save(this, msg, dir, name,
-                    fnFilter, extension, _resBundle.getString("fileExists1"), _resBundle.getString("fileExists2"));
+                    fnFilter, extension, _resBundle.getString("fileExistsMsgFmt"),
+                    _resBundle.getString("warningTitle"));
 
             if (theFile != null) {
                 // Write out the values of all the parameters to an XML file.
