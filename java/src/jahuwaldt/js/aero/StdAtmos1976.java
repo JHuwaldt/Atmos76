@@ -1,24 +1,24 @@
 /*
-*   StdAtmos1976 -- Properties of the ICAO 1976 Standard Atmosphere
-*   
-*   Copyright (C) 1998-2012 by Joseph A. Huwaldt
-*   All rights reserved.
-*   
-*   This library is free software; you can redistribute it and/or
-*   modify it under the terms of the GNU Lesser General Public
-*   License as published by the Free Software Foundation; either
-*   version 2.1 of the License, or (at your option) any later version.
-*   
-*   This library is distributed in the hope that it will be useful,
-*   but WITHOUT ANY WARRANTY; without even the implied warranty of
-*   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-*   Lesser General Public License for more details.
-*
-*   You should have received a copy of the GNU Lesser General Public License
-*   along with this program; if not, write to the Free Software
-*   Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
-*   Or visit:  http://www.gnu.org/licenses/lgpl.html
-**/
+ *   StdAtmos1976 -- Properties of the ICAO 1976 Standard Atmosphere
+ *   
+ *   Copyright (C) 1998-2015 by Joseph A. Huwaldt
+ *   All rights reserved.
+ *   
+ *   This library is free software; you can redistribute it and/or
+ *   modify it under the terms of the GNU Lesser General Public
+ *   License as published by the Free Software Foundation; either
+ *   version 2.1 of the License, or (at your option) any later version.
+ *   
+ *   This library is distributed in the hope that it will be useful,
+ *   but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *   Lesser General Public License for more details.
+ *
+ *   You should have received a copy of the GNU Lesser General Public License
+ *   along with this program; if not, write to the Free Software
+ *   Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
+ *   Or visit:  http://www.gnu.org/licenses/lgpl.html
+ */
 package jahuwaldt.js.aero;
 
 import static java.lang.Math.*;
@@ -40,23 +40,23 @@ import jahuwaldt.tools.math.MathTools;
 
 
 /**
- *  This class provides methods for calculating the atmospheric
- *  properties of the ICAO 1976 Standard Atmosphere to
- *  an arbitrary altitude (above 3280839.9 ft the values are constant).
+ * This class provides methods for calculating the atmospheric properties of the
+ * ICAO 1976 Standard Atmosphere to an arbitrary altitude (above 3280839.9 ft
+ * the values are constant).
  *
- *  <p>  Modified by:  Joseph A. Huwaldt  </p>
+ * <p> Modified by: Joseph A. Huwaldt  </p>
  *
- *  @author  Joseph A. Huwaldt  Date:	September 27, 1998
- *  @version May 22, 2012
- **/
+ * @author Joseph A. Huwaldt Date:	September 27, 1998
+ * @version June 15, 2015
+ */
 @SuppressWarnings("serial")
 public class StdAtmos1976 extends StdAtmos {
 
 	//	Unit conversion factors.
 	private static final double conv1 = 0.3048;					//	Feet to meters.
 	private static final double conv2 = 2.7845242330956;		//	
-	private static final double conv3 = .19403203353829e-02;	//	Slug/ft^3 to kg/m^3
-	private static final double conv4 = .75006168270417e-02;	//	
+	private static final double conv3 = .19403203353829e-02;    //	Slug/ft^3 to kg/m^3
+	private static final double conv4 = .75006168270417e-02;    //	
 	
 	//	Standard gravitational acceleration m/s^2.
 	private static final double gm = 9.80665;
@@ -76,7 +76,7 @@ public class StdAtmos1976 extends StdAtmos {
 	private static final double elambda = .01875;
 	private static final double elk9 = 12;
 	private static final double rgas = 8.31432e03;
-	private static final double t10 = 3;
+	private static final double t10 = 360;
 	private static final double t9 = 240;
 	private static final double tc = 263.1905;
 	private static final double tinf = 1000;
@@ -775,8 +775,11 @@ public class StdAtmos1976 extends StdAtmos {
 	
 	//-----------------------------------------------------------------------------------
 	/**
-	*  Returns an instance of a 1976 Standard Atmosphere model with the altitude initially set to zero.
-	**/
+     * Returns an instance of a 1976 Standard Atmosphere model with the altitude
+     * initially set to zero.
+     *
+     * @return An instance of a 1976 Standard Atmosphere model
+     */
 	public static StdAtmos1976 newInstance() {
 		StdAtmos1976 o = FACTORY.object();
 		o._alt = Parameter.ZERO_LENGTH;
@@ -787,12 +790,14 @@ public class StdAtmos1976 extends StdAtmos {
 		return o;
 	}
 
-	/**
-	*  Returns an instance of a 1976 Standard Atmosphere model with the altitude initially
-	*  set to the specified value.
-	*
-	*  @param  altitude Geometric altitude at which standard atmosphere is to be calculated.
-	**/
+    /**
+     * Returns an instance of a 1976 Standard Atmosphere model with the altitude
+     * initially set to the specified value.
+     *
+     * @param altitude Geometric altitude at which standard atmosphere is to be
+     *          calculated.
+     * @return An instance of a 1976 Standard Atmosphere model
+     */
 	public static StdAtmos1976 newInstance(Parameter<Length> altitude) {
 		StdAtmos1976 o = FACTORY.object();
 		o.setAltitude(altitude);
@@ -801,74 +806,73 @@ public class StdAtmos1976 extends StdAtmos {
 
 	//-----------------------------------------------------------------------------------
 	/**
-	*  Returns the standard sea level temperature for this
-	*  atmosphere model.
-	*
-	*  @return Returns the standard sea level temperature.
-	**/
-	public final Parameter<Temperature> T0() {
-		return kT0;
-	}
+     * Returns the standard sea level temperature for this atmosphere model.
+     *
+     * @return Returns the standard sea level temperature.
+     */
+    @Override
+    public final Parameter<Temperature> T0() {
+        return kT0;
+    }
 
-	/**
-	*  Returns the standard sea level pressure for this
-	*  atmosphere model.
-	*
-	*  @return Returns the standard sea level pressure.
-	**/
-	public final Parameter<Pressure> P0() {
-		return kP0;
-	}
+    /**
+     * Returns the standard sea level pressure for this atmosphere model.
+     *
+     * @return Returns the standard sea level pressure.
+     */
+    @Override
+    public final Parameter<Pressure> P0() {
+        return kP0;
+    }
 
-	/**
-	*  Returns the standard sea level density for this
-	*  atmosphere model.
-	*
-	*  @return Returns the standard sea level density.
-	**/
-	public final Parameter<VolumetricDensity> RHO0() {
-		return kRHO0;
-	}
+    /**
+     * Returns the standard sea level density for this atmosphere model.
+     *
+     * @return Returns the standard sea level density.
+     */
+    @Override
+    public final Parameter<VolumetricDensity> RHO0() {
+        return kRHO0;
+    }
 
-	/**
-	*  Returns the standard sea level speed of sound for this
-	*  atmosphere model.
-	*
-	*  @return Returns the standard sea level speed of sound.
-	**/
-	public final Parameter<Velocity> a0() {
-		return ka0;
-	}
+    /**
+     * Returns the standard sea level speed of sound for this atmosphere model.
+     *
+     * @return Returns the standard sea level speed of sound.
+     */
+    @Override
+    public final Parameter<Velocity> a0() {
+        return ka0;
+    }
 
-	/**
-	*  Returns the minimum altitude supported by this
-	*  atmosphere model.
-	*
-	*  @return Returns the minimum altitude supported by this
-	*          atmosphere model.
-	**/
-	public Parameter<Length> minAltitude() {
-		return MINALT;
-	}
+    /**
+     * Returns the minimum altitude supported by this atmosphere model.
+     *
+     * @return Returns the minimum altitude supported by this atmosphere model.
+     */
+    @Override
+    public Parameter<Length> minAltitude() {
+        return MINALT;
+    }
 
-	/**
-	*  Returns the maximum altitude supported by this
-	*  atmosphere model.
-	*
-	*  @return Returns the maximum altitude supported by this
-	*          atmosphere model.
-	**/
-	public Parameter<Length> maxAltitude() {
-		return MAXALT;
-	}
+    /**
+     * Returns the maximum altitude supported by this atmosphere model.
+     *
+     * @return Returns the maximum altitude supported by this atmosphere model.
+     */
+    @Override
+    public Parameter<Length> maxAltitude() {
+        return MAXALT;
+    }
 
-	/**
-	*  Sets the geometric altitude where the standard atmosphere
-	*  is to be calculated.
-	*
-	*  @param  altitude Geometric altitude at which standard atmosphere is to be
-	*          calculated.
-	**/
+    /**
+     * Sets the geometric altitude where the standard atmosphere is to be
+     * calculated.
+     *
+     * @param altitude Geometric altitude at which standard atmosphere is to be
+     *              calculated.
+     */
+    @Override
 	public void setAltitude( Parameter<Length> altitude ) throws IllegalArgumentException {
 		//	Set the altitude (if out of range, throw exception).
 		if ( altitude.isLessThan(minAltitude()) )
@@ -891,23 +895,23 @@ public class StdAtmos1976 extends StdAtmos {
 		}
 	}
 
-	/**
-	* Returns a copy of this StdAtmos1976 object 
-	* {@link javolution.context.AllocatorContext allocated} 
-	* by the calling thread (possibly on the stack).
-	*	
-	* @return an identical and independant copy of this StdAtmos1976.
-	*/
+    /**
+     * Returns a copy of this StdAtmos1976 object
+     * {@link javolution.context.AllocatorContext allocated} by the calling
+     * thread (possibly on the stack).
+     *
+     * @return an identical and independent copy of this StdAtmos1976.
+     */
 	public StdAtmos1976 copy() {
 		return copyOf(this);
 	}
 	
-	/**
-	 * Calculates the properties of the 1976 IACO Standard Atmosphere.
-	 *  
-	 * Source:  Fortran atmos76 routine created by Computer Sciences Corporation, April 1, 1984.
-	 * 			Ported to Java by Joseph A. Huwaldt, January 14, 2012.
-	 **/
+    /**
+     * Calculates the properties of the 1976 IACO Standard Atmosphere.
+     *
+     * Source: Fortran atmos76 routine created by Computer Sciences Corporation,
+     * April 1, 1984. Ported to Java by Joseph A. Huwaldt, January 14, 2012.
+     */
 	protected void calculate() {
 		//	Output variables.
 		double theta, delta, sigma, cs=0;
@@ -932,7 +936,7 @@ public class StdAtmos1976 extends StdAtmos {
 		
 		// If z less than 86000 m, compute h, the geopotential altitude,
 		// and em, the molecular weight from table smo.
-		double p=0, rho=0, t=0;
+		double p=0, rho, t=0;
 		if (z <= 86000) {
 			double hh = (r0*z)/(r0+z);
 			
@@ -1083,26 +1087,32 @@ public class StdAtmos1976 extends StdAtmos {
 	
 	
 	private int _ipt = 0;
-	/**
-	 * Subroutine iuni uses first or second order Lagrangian interpolation to estimate the values
-	 * of a set of functions at a point x0.  iuni uses one independent variable table and a dependent
-	 * variable table for each function to be evaluated.  The routine accepts the independent variables spaced
-	 * at equal or unequal intervals.  Each dependent variable table must contain function values corresponding
-	 * to each x(i) in the independent variable table.  The estimated values are returned by the function
-	 * and represent the function value evaluated at x0.
-	 *
-	 * Source:  Fortran CMPB routine MTLUP modified by Computer Sciences Corporation, August 1,1973.
-	 * 			Simplified and ported to Java by Joseph A. Huwaldt, December 14, 2011.
-	 * 
-	 * @param X		A one-dimensional array, dimensioned (nmax) in the calling program, which contains the independent
-	 * 				variables.  These values must be strictly monotonic.
-	 * @param Y		An array in the calling program, which contains a dependent variable table corresponding to X.
-	 * @param iorder	Interpolation parameter supplied by the user. =0: zero order interpolation: The first function
-	 * 					value is returned.  The functional value is estimated to remain constant and equal to the 
-	 * 					nearest known function value. 
-	 * @param x0	The input point at which interpolation will be performed.
-	 * @return 		The estimated value of the function at x0.
-	 */
+    /**
+     * Subroutine iuni uses first or second order Lagrangian interpolation to
+     * estimate the values of a set of functions at a point x0. iuni uses one
+     * independent variable table and a dependent variable table for each
+     * function to be evaluated. The routine accepts the independent variables
+     * spaced at equal or unequal intervals. Each dependent variable table must
+     * contain function values corresponding to each x(i) in the independent
+     * variable table. The estimated values are returned by the function and
+     * represent the function value evaluated at x0.
+     *
+     * Source: Fortran CMPB routine MTLUP modified by Computer Sciences
+     * Corporation, August 1,1973. Simplified and ported to Java by Joseph A.
+     * Huwaldt, December 14, 2011.
+     *
+     * @param X	A one-dimensional array, dimensioned (nmax) in the calling
+     * program, which contains the independent variables. These values must be
+     * strictly monotonic.
+     * @param Y	An array in the calling program, which contains a dependent
+     * variable table corresponding to X.
+     * @param iorder	Interpolation parameter supplied by the user. =0: zero
+     * order interpolation: The first function value is returned. The functional
+     * value is estimated to remain constant and equal to the nearest known
+     * function value.
+     * @param x0	The input point at which interpolation will be performed.
+     * @return The estimated value of the function at x0.
+     */
 	private double iuni(double[] X, double[] Y, int iorder, double x0) {
 		int N = X.length;
 		int nm1 = N - 1;
@@ -1185,14 +1195,14 @@ public class StdAtmos1976 extends StdAtmos {
 	}
 	
 	
-	/**
- 	* Holds the default XML representation. For example:
- 	* <pre>
- 	*    &lt;StdAtmos1976&gt;
-	*       &lt;Altitude value="10" unit="m"&lt;/Altitude&gt;
-	*    &lt;/StdAtmos1976&gt;
-	* </pre>
- 	*/
+    /**
+     * Holds the default XML representation. For example:
+     * <pre>
+     *    &lt;StdAtmos1976&gt;
+     *       &lt;Altitude value="10" unit="m"&lt;/Altitude&gt;
+     *    &lt;/StdAtmos1976&gt;
+     * </pre>
+     */
 	protected static final XMLFormat<StdAtmos1976> XML = new XMLFormat<StdAtmos1976>(StdAtmos1976.class) {
 
 		@SuppressWarnings("unchecked")
@@ -1248,9 +1258,11 @@ public class StdAtmos1976 extends StdAtmos {
 	
 	
 	
-	/**
-	*  A simple method to test the 1976 standard atmosphere.
-	**/
+    /**
+     * A simple method to test the 1976 standard atmosphere.
+     *
+     * @param args
+     */
 	public static void main(String args[]) {
 	
 		System.out.println("\nTesting StdAtmos1976 class:");
