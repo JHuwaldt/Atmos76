@@ -1,6 +1,6 @@
-/*
+/**
  *  Atmosphere  -- A Java Application that calculates the 1976 Standard Atmosphere parameters.
- *  Copyright (C) 1998-2015, Joseph A. Huwaldt
+ *  Copyright (C) 1998-2015, Joseph A. Huwaldt.
  *  All Rights Reserved
  *
  *  This program is free software; you can redistribute it and/or
@@ -23,67 +23,10 @@ import com.centerkey.utils.BareBonesBrowserLaunch;
 import jahuwaldt.io.ExtFilenameFilter;
 import jahuwaldt.io.FileUtils;
 import jahuwaldt.io.JarUtils;
-import jahuwaldt.js.ParamTools.AutoParam;
-import jahuwaldt.js.ParamTools.Param;
-import jahuwaldt.js.ParamTools.ParamDBInputPanel;
-import jahuwaldt.js.ParamTools.ParamDatabase;
-import jahuwaldt.js.ParamTools.ParamException;
-import jahuwaldt.js.ParamTools.ParamMethod;
+import jahuwaldt.js.ParamTools.*;
 import jahuwaldt.js.param.Parameter;
-import jahuwaldt.js.pmethods.stdatmos.AltitudeVerifier;
-import jahuwaldt.js.pmethods.stdatmos.DeltaVerifier;
-import jahuwaldt.js.pmethods.stdatmos.DensityVerifier;
-import jahuwaldt.js.pmethods.stdatmos.Mfn_PT_P;
-import jahuwaldt.js.pmethods.stdatmos.Mfn_TT_T;
-import jahuwaldt.js.pmethods.stdatmos.Mfn_VC_delta;
-import jahuwaldt.js.pmethods.stdatmos.Mfn_VT_a;
-import jahuwaldt.js.pmethods.stdatmos.Mfn_rhoT_rho;
-import jahuwaldt.js.pmethods.stdatmos.PTfn_M_P;
-import jahuwaldt.js.pmethods.stdatmos.Pfn_PT_M;
-import jahuwaldt.js.pmethods.stdatmos.Pfn_delta;
-import jahuwaldt.js.pmethods.stdatmos.PressureVerifier;
-import jahuwaldt.js.pmethods.stdatmos.RePerLfn_rho_VT_mu;
-import jahuwaldt.js.pmethods.stdatmos.SigmaVerifier;
-import jahuwaldt.js.pmethods.stdatmos.SpeedOfSoundVerifier;
-import jahuwaldt.js.pmethods.stdatmos.TTfn_M_T;
-import jahuwaldt.js.pmethods.stdatmos.TemperatureVerifier;
-import jahuwaldt.js.pmethods.stdatmos.Tfn_M_TT;
-import jahuwaldt.js.pmethods.stdatmos.Tfn_theta;
-import jahuwaldt.js.pmethods.stdatmos.ThetaVerifier;
-import jahuwaldt.js.pmethods.stdatmos.VCVerifier;
-import jahuwaldt.js.pmethods.stdatmos.VCfn_PT_P;
-import jahuwaldt.js.pmethods.stdatmos.VEVerifier;
-import jahuwaldt.js.pmethods.stdatmos.VEfn_VT_sigma;
-import jahuwaldt.js.pmethods.stdatmos.VEfn_qbar;
-import jahuwaldt.js.pmethods.stdatmos.VTVerifier;
-import jahuwaldt.js.pmethods.stdatmos.VTfn_M_a;
-import jahuwaldt.js.pmethods.stdatmos.VTfn_VE_sigma;
-import jahuwaldt.js.pmethods.stdatmos.afn_VT_M;
-import jahuwaldt.js.pmethods.stdatmos.afn_theta;
-import jahuwaldt.js.pmethods.stdatmos.deltafn_P;
-import jahuwaldt.js.pmethods.stdatmos.deltafn_VC_M;
-import jahuwaldt.js.pmethods.stdatmos.deltafn_h;
-import jahuwaldt.js.pmethods.stdatmos.hfn_VE_M;
-import jahuwaldt.js.pmethods.stdatmos.hfn_VE_VC;
-import jahuwaldt.js.pmethods.stdatmos.hfn_delta;
-import jahuwaldt.js.pmethods.stdatmos.hfn_sigma;
-import jahuwaldt.js.pmethods.stdatmos.hfn_theta;
-import jahuwaldt.js.pmethods.stdatmos.mufn_theta;
-import jahuwaldt.js.pmethods.stdatmos.qbarfn_VE;
-import jahuwaldt.js.pmethods.stdatmos.rhoTfn_M_rho;
-import jahuwaldt.js.pmethods.stdatmos.rhofn_M_rhoT;
-import jahuwaldt.js.pmethods.stdatmos.rhofn_sigma;
-import jahuwaldt.js.pmethods.stdatmos.sigmafn_VE_VT;
-import jahuwaldt.js.pmethods.stdatmos.sigmafn_h;
-import jahuwaldt.js.pmethods.stdatmos.sigmafn_rho;
-import jahuwaldt.js.pmethods.stdatmos.thetafn_T;
-import jahuwaldt.js.pmethods.stdatmos.thetafn_a;
-import jahuwaldt.js.pmethods.stdatmos.thetafn_h;
-import jahuwaldt.swing.AppUtilities;
-import jahuwaldt.swing.MDIApplication;
-import jahuwaldt.swing.MacOSUtilities;
-import jahuwaldt.swing.QuitListener;
-import jahuwaldt.swing.SplashScreen;
+import jahuwaldt.js.pmethods.stdatmos.*;
+import jahuwaldt.swing.*;
 import jahuwaldt.util.BrowserHelp;
 import jahuwaldt.util.GeneralFormat;
 import java.awt.BorderLayout;
@@ -94,43 +37,18 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.StringWriter;
+import java.io.*;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.text.DateFormat;
 import java.text.MessageFormat;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Observable;
-import java.util.Observer;
-import java.util.ResourceBundle;
+import java.util.*;
 import java.util.jar.JarEntry;
 import javax.measure.quantity.Dimensionless;
 import javax.measure.unit.NonSI;
 import javax.measure.unit.SI;
 import javax.measure.unit.Unit;
-import javax.swing.Box;
-import javax.swing.BoxLayout;
-import javax.swing.Icon;
-import javax.swing.ImageIcon;
-import javax.swing.JButton;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JMenu;
-import javax.swing.JMenuBar;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.SwingUtilities;
-import javax.swing.UIManager;
-import javax.swing.WindowConstants;
+import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.event.HyperlinkEvent;
 import javax.swing.event.HyperlinkListener;
@@ -150,8 +68,8 @@ import net.roydesign.ui.StandardMacAboutFrame;
  *
  * <p>Modified by: Joseph A. Huwaldt </p>
  *
- * @author Joseph A. Huwaldt Date: September 29, 1998
- * @version June 15, 2015
+ * @author Joseph A. Huwaldt, Date: September 29, 1998
+ * @version October 19, 2015
  */
 public class Atmosphere extends MDIApplication {
     private static final short WIN_WIDTH = 740;     // Application frame width & height.
@@ -256,8 +174,8 @@ public class Atmosphere extends MDIApplication {
 
         //  Create a main window frame for this application.
         AppWindow window = new AppWindow();
-        this.addWindow(window);
         window.setVisible(true);
+        this.addWindow(window);
 
     }
 
@@ -308,8 +226,8 @@ public class Atmosphere extends MDIApplication {
 
             // Create an new instance of this application's window.
             window = new AppWindow();
-            this.addWindow(window);
             window.setVisible(true);
+            this.addWindow(window);
 
         } catch (ParamException e) {
             e.printStackTrace();
@@ -398,8 +316,8 @@ public class Atmosphere extends MDIApplication {
 
                 if (topWindow != window) {
                     //  Display the new window.
-                    this.addWindow(window);
                     window.setVisible(true);
+                    this.addWindow(window);
                 }
 
             } catch (ParamException e) {
