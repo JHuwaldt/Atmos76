@@ -1,7 +1,7 @@
 README for:  1976 Standard Atmosphere
 Written by:  Joseph A. Huwaldt <jhuwaldt@me.com>
-Version:  1.6.1
-Date:  June 17, 2015
+Version:  1.6.2
+Date:  October 9, 2020
 Web site:  http://thehuwaldtfamily.org/java/Applications/StdAtmosphere/StdAtmosphere.html
 
 
@@ -36,6 +36,9 @@ You may want to create a shell script to do this for you.
 
 
 Revision History:
+Version: 1.6.2 09-OCT-2020
+Fixed a bug with an underlying library (MRJAdapter) that wasn't compatible with recent versions of Java (Java 15 in particular).
+
 Version 1.6.1     17-JUN-2015
 This update fixes a serious bug in the calculation of temperature and pressure at altitudes between 120 and 500 km that resulted in erroneous results in that altitude range.
 
@@ -75,7 +78,7 @@ Began tracking the revision history for this program. This release (1.1.4) fixed
 
 Legal Notice:
 1976 Standard Atmosphere is a program for calculating the properties of a 1976 ICAO Standard Atmosphere.
-Copyright (C) 1998-2015  Joseph A. Huwaldt
+Copyright (C) 1998-2020  Joseph A. Huwaldt
 
 This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
 
