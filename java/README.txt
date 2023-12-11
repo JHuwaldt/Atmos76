@@ -1,32 +1,32 @@
 README for:  1976 Standard Atmosphere
-Written by:  Joseph A. Huwaldt <jhuwaldt@me.com>
-Version:  1.6.2
-Date:  October 9, 2020
+Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
+Version:  1.6.3
+Date:  December 8, 2023
 Web site:  http://thehuwaldtfamily.org/java/Applications/StdAtmosphere/StdAtmosphere.html
 
 
-This Java program models the 1976 ICAO Standard Atmosphere properties to an altitude of 1000 km with an easy to use interface.  Simply type in the parameters that you know (such as altitude) with the appropriate units, and the other properties will be calculated automatically.  Parameters can be entered in any order in a wide variety of units.  As soon as enough information has been entered, the remaining parameters will be updated automatically.
+This Java program models the U.S./ICAO 1976 Standard Atmosphere properties to an altitude of 1000 km with an easy to use interface.  Simply type in the parameters that you know (such as altitude) with the appropriate units, and the other properties will be calculated automatically.  Parameters can be entered in any order in a wide variety of units.  As soon as enough information has been entered, the remaining parameters will be updated automatically.
 
 Installation Instructions:
 
-MacOS X:
-You should have received this application as a compressed disk image file (StdAtmosphere_#.#.#_MacOSX.dmg). This disk image file, when mounted (by double-clicking on it), should contain the application icon (Atmosphere), this read me file (README.txt), and some license related legalese.
+MacOS:
+You should have received this application as a compressed disk image file (StdAtmosphere_#.#.#_MacOS.dmg). This disk image file, when mounted (by double-clicking on it), should contain the application icon (Atmosphere), this readme file (README.txt), and some license related legalese.
 
-To install this program, simply drag the Atmosphere icon to a convenient location on your hard drive. In MacOS X this is usually the "Applications" directory, but you are free to put it anywhere you want.
+To install this program, simply drag the Atmosphere icon to a convenient location on your hard drive. In MacOS this is usually the "Applications" directory, but you are free to put it anywhere you want.
 
-The application file should work properly on MacOS X 10.5 or later right out of the box. No additional software required.
+The application file should work properly on MacOS 11.3 or later right out of the box. No additional software required.
 
 
 Windows:
-You will first have to make sure that you have the J2SE 1.5 or later installed on your computer.  If you do not, you can get it from:  http://java.sun.com
+You will first have to make sure that you have a Java 11 or later Java Runtime Environment (JRE) installed on your computer.  If you do not, you can get it from: https://www.java.com or an open source version from http://azul.com.
 
-You should have received this application as a ZIP archive file (StdAtmosphere_#.#.#_Windows.zip). Uncompress this archive.  It contains an double-clickable JAR file named "Atmosphere.jar", this read me file and some license information.
+You should have received this application as a ZIP archive file (StdAtmosphere_#.#.#_Windows.zip). Uncompress this archive.  It contains an double-clickable JAR file named "Atmosphere.jar", this readme file and some license information.
 
 To install this program, simply drag the Atmosphere.jar file to a convenient location on your hard drive.  It should work from anywhere.
 
 
 Linux (and many flavors of UNIX):
-You will first have to make sure that you have the J2SE 1.5 or later installed on your computer and on your search path.  If you do not, you can get it from:  http://java.sun.com
+You will first have to make sure that you have a Java 11 or later JRE installed on your computer and on your search path.  If you do not, you can get it from: https://www.java.com or an open source version from http://azul.com.
 
 You should have received this application as a compressed archive file (StdAtmosphere_#.#.#_Linux_and_Others.tgz). After decompressing this file using "tar -xvzf StdAtmosphere_#.#.#_Linux_and_Others.tgz", you will get a file named Atmosphere.jar, this read me file and some license information.  This is a "double-clickable" jar file, or you can run it from the command line using:
 
@@ -36,6 +36,11 @@ You may want to create a shell script to do this for you.
 
 
 Revision History:
+Version: 1.6.3 08-DEC-2023
+* Modified to remove the seriously out of date MRJAdapter and Bare Bones Browser Launcher libraries and replaced them with the now standard java.awt.Desktop class.
+* Modified MacOS application bundle to work better on modern versions of MacOS.
+* The MacOS version has a Java 11 compatible JRE bundled with the application (you do not need to have Java installed to run this version).
+
 Version: 1.6.2 09-OCT-2020
 Fixed a bug with an underlying library (MRJAdapter) that wasn't compatible with recent versions of Java (Java 15 in particular).
 
@@ -78,7 +83,7 @@ Began tracking the revision history for this program. This release (1.1.4) fixed
 
 Legal Notice:
 1976 Standard Atmosphere is a program for calculating the properties of a 1976 ICAO Standard Atmosphere.
-Copyright (C) 1998-2020  Joseph A. Huwaldt
+Copyright (C) 1998-2023  Joseph A. Huwaldt
 
 This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
 
@@ -95,4 +100,4 @@ Feel free to contact me if you have any problems or questions about this program
 Ad astra,
 
 Joseph A. Huwaldt
-jhuwaldt@me.com
+jhuwaldt@mac.com

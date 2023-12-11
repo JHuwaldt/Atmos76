@@ -1,6 +1,6 @@
 /**
  *  Atmosphere  -- A Java Application that calculates the 1976 Standard Atmosphere parameters.
- *  Copyright (C) 1998-2015, Joseph A. Huwaldt.
+ *  Copyright (C) 1998-2023, Joseph A. Huwaldt.
  *  All Rights Reserved
  *
  *  This program is free software; you can redistribute it and/or
@@ -19,7 +19,6 @@
  *  Or visit:  http://www.gnu.org/licenses/gpl.html
  */
 
-import com.centerkey.utils.BareBonesBrowserLaunch;
 import jahuwaldt.io.ExtFilenameFilter;
 import jahuwaldt.io.FileUtils;
 import jahuwaldt.io.JarUtils;
@@ -27,12 +26,11 @@ import jahuwaldt.js.ParamTools.*;
 import jahuwaldt.js.param.Parameter;
 import jahuwaldt.js.pmethods.stdatmos.*;
 import jahuwaldt.swing.*;
+import jahuwaldt.swing.SplashScreen;
 import jahuwaldt.util.BrowserHelp;
 import jahuwaldt.util.GeneralFormat;
-import java.awt.BorderLayout;
-import java.awt.Container;
-import java.awt.FileDialog;
-import java.awt.Frame;
+import java.awt.*;
+import java.awt.desktop.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.WindowAdapter;
@@ -43,7 +41,9 @@ import java.net.URL;
 import java.text.DateFormat;
 import java.text.MessageFormat;
 import java.util.*;
+import java.util.List;
 import java.util.jar.JarEntry;
+import static java.util.Objects.*;
 import javax.measure.quantity.Dimensionless;
 import javax.measure.unit.NonSI;
 import javax.measure.unit.SI;
@@ -58,9 +58,6 @@ import javolution.xml.XMLFormat;
 import javolution.xml.XMLObjectReader;
 import javolution.xml.XMLObjectWriter;
 import javolution.xml.stream.XMLStreamException;
-import net.roydesign.app.AboutJMenuItem;
-import net.roydesign.app.QuitJMenuItem;
-import net.roydesign.ui.StandardMacAboutFrame;
 
 /**
  * Application to calculate the parameters related to a 1976 standard atmosphere
@@ -69,7 +66,7 @@ import net.roydesign.ui.StandardMacAboutFrame;
  * <p>Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: September 29, 1998
- * @version October 19, 2015
+ * @version December 9, 2023
  */
 public class Atmosphere extends MDIApplication {
     private static final short WIN_WIDTH = 740;     // Application frame width & height.
@@ -84,7 +81,7 @@ public class Atmosphere extends MDIApplication {
      * useful for localizing applications. New localities can be added by adding
      * additional properties files.
      */
-    private static final ResourceBundle _resBundle = ResourceBundle.getBundle("appStrings", java.util.Locale.getDefault());
+    private static final ResourceBundle RESBUNDLE = ResourceBundle.getBundle("appStrings", java.util.Locale.getDefault());
 
     //	The base File for the help files used by this application.
     private static File _helpBase;
@@ -112,28 +109,28 @@ public class Atmosphere extends MDIApplication {
                     System.setProperty("apple.laf.useScreenMenuBar", "true");
 
                     //	Display splash screen at applications startup.
-                    URL resource = Atmosphere.class.getResource(_resBundle.getString("splashScreenImg"));
-                    SplashScreen splash = new SplashScreen(resource, null, SplashScreen.ONE_SECOND * 5);
+                    URL resource = Atmosphere.class.getResource(RESBUNDLE.getString("splashScreenImg"));
+                    new SplashScreen(resource, null, SplashScreen.ONE_SECOND * 5);
 
                     // Create an instance of our application.
-                    Atmosphere application = new Atmosphere();
+                    new Atmosphere();
 
                 } catch (ParamException e) {
                     e.printStackTrace();
-                    JOptionPane.showMessageDialog(null, e.getMessage(), _resBundle.getString("paramErrorTitle"),
+                    JOptionPane.showMessageDialog(null, e.getMessage(), RESBUNDLE.getString("paramErrorTitle"),
                             JOptionPane.ERROR_MESSAGE);
                     System.exit(0);
 
                 } catch (MalformedURLException e) {
                     e.printStackTrace();
-                    JOptionPane.showMessageDialog(null, e.getMessage(), _resBundle.getString("paramDispErrorTitle"),
+                    JOptionPane.showMessageDialog(null, e.getMessage(), RESBUNDLE.getString("paramDispErrorTitle"),
                             JOptionPane.ERROR_MESSAGE);
                     System.exit(0);
 
                 } catch (Throwable e) {
                     e.printStackTrace();
-                    AppUtilities.showException(null, _resBundle.getString("unexpectedTitle"),
-                            _resBundle.getString("unexpectedMsg"), e);
+                    AppUtilities.showException(null, RESBUNDLE.getString("unexpectedTitle"),
+                            RESBUNDLE.getString("unexpectedMsg"), e);
                     System.exit(0);
                 }
             }
@@ -146,15 +143,28 @@ public class Atmosphere extends MDIApplication {
      * @throws java.lang.Exception if there is any problem instantiating the
      * program.
      */
+    @SuppressWarnings("OverridableMethodCallInConstructor")
     public Atmosphere() throws Exception {
-        super(_resBundle.getString("appName"));
-
+        super(RESBUNDLE.getString("appName"));
+        
+        // Add an open files handler for MacOS.
+        setOpenFileHandler(new OpenFilesHandler() {
+            @Override
+            public void openFiles(OpenFilesEvent e) {
+                //  Loop over the files to be opened and open each in turn.
+                List<File> files = e.getFiles();
+                for (File file : files) {
+                    openFile(file);
+                }
+            }
+        });
+        
         // Extract the help files from this application's JAR file into a
         // temporary directory so that they can be accessed by a web browser.
         _helpBase = extractHelpFiles();
 
         // Create a quit listener that deletes our help files which have been saved off.
-        this.addQuitListener(new QuitListener() {
+        addQuitListener(new QuitListener() {
             @Override
             public boolean quit() {
                 // Delete the temporary directory created earlier.
@@ -175,7 +185,7 @@ public class Atmosphere extends MDIApplication {
         //  Create a main window frame for this application.
         AppWindow window = new AppWindow();
         window.setVisible(true);
-        this.addWindow(window);
+        addWindow(window);
 
     }
 
@@ -227,22 +237,22 @@ public class Atmosphere extends MDIApplication {
             // Create an new instance of this application's window.
             window = new AppWindow();
             window.setVisible(true);
-            this.addWindow(window);
+            addWindow(window);
 
         } catch (ParamException e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(null, e.getMessage(), _resBundle.getString("paramErrorTitle"),
+            JOptionPane.showMessageDialog(null, e.getMessage(), RESBUNDLE.getString("paramErrorTitle"),
                     JOptionPane.ERROR_MESSAGE);
 
         } catch (MalformedURLException e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(null, e.getMessage(), _resBundle.getString("paramDispErrorTitle"),
+            JOptionPane.showMessageDialog(null, e.getMessage(), RESBUNDLE.getString("paramDispErrorTitle"),
                     JOptionPane.ERROR_MESSAGE);
 
         } catch (Exception e) {
             e.printStackTrace();
-            AppUtilities.showException(null, _resBundle.getString("unexpectedTitle"),
-                    _resBundle.getString("unexpectedMsg"), e);
+            AppUtilities.showException(null, RESBUNDLE.getString("unexpectedTitle"),
+                    RESBUNDLE.getString("unexpectedMsg"), e);
         }
 
         return window;
@@ -282,6 +292,55 @@ public class Atmosphere extends MDIApplication {
     }
 
     /**
+     * Open the specified file in either the top window (if it is empty) or a new window.
+     * 
+     * @param theFile The file to be opened and read in.
+     */
+    private void openFile(File theFile) {
+        
+        try {
+            AppWindow topWindow = (AppWindow) getTopWindow();
+            AppWindow window;
+
+            //  Is the top-window empty?
+            if (nonNull(topWindow) && topWindow.isEmpty()) {
+                //  The top window is empty. Use it.
+                window = topWindow;
+            } else
+                //  Create a new application window and read in the file.
+                window = new AppWindow();
+
+            //  Read in the file.
+            window.readFile(theFile);
+
+            if (topWindow != window) {
+                //  Display the new window.
+                window.setVisible(true);
+                addWindow(window);
+            }
+
+        } catch (ParamException e) {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(null, e.getMessage(), RESBUNDLE.getString("paramErrorTitle"),
+                    JOptionPane.ERROR_MESSAGE);
+
+        } catch (MalformedURLException e) {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(null, e.getMessage(), RESBUNDLE.getString("paramDispErrorTitle"),
+                    JOptionPane.ERROR_MESSAGE);
+
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(null, e.toString(), RESBUNDLE.getString("ioErrorTitle"),
+                    JOptionPane.ERROR_MESSAGE);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            AppUtilities.showException(null, RESBUNDLE.getString("unexpectedTitle"),
+                    RESBUNDLE.getString("unexpectedMsg"), e);
+        }
+    }
+    
+    /**
      * Handle the user choosing "Open..." from the File menu.
      *
      * @param event The event that caused this method to be called. Not used.
@@ -290,56 +349,17 @@ public class Atmosphere extends MDIApplication {
 
         AppWindow topWindow = (AppWindow) getTopWindow();
         String dir = null, name = null;
-        if (topWindow != null) {
+        if (nonNull(topWindow)) {
             //  Is there already a directory to prompt the user with.
             File oldFile = MacOSUtilities.getProxyIcon(topWindow);
-            if (oldFile != null)
+            if (nonNull(oldFile))
                 dir = oldFile.getParent();
         }
-        ExtFilenameFilter fnFilter = new ExtFilenameFilter(_resBundle.getString("extension"));
-        String msg = _resBundle.getString("fileDialogLoad");
+        ExtFilenameFilter fnFilter = new ExtFilenameFilter(RESBUNDLE.getString("extension"));
+        String msg = RESBUNDLE.getString("fileDialogLoad");
         File theFile = AppUtilities.selectFile(topWindow, FileDialog.LOAD, msg, dir, name, fnFilter);
-        if (theFile != null) {
-            try {
-                AppWindow window;
-
-                //  Is the top-window empty?
-                if (topWindow != null && topWindow.isEmpty()) {
-                    //  The top window is empty. Use it.
-                    window = topWindow;
-                } else
-                    //  Create a new application window and read in the file.
-                    window = new AppWindow();
-
-                //  Read in the file.
-                window.readFile(theFile);
-
-                if (topWindow != window) {
-                    //  Display the new window.
-                    window.setVisible(true);
-                    this.addWindow(window);
-                }
-
-            } catch (ParamException e) {
-                e.printStackTrace();
-                JOptionPane.showMessageDialog(null, e.getMessage(), _resBundle.getString("paramErrorTitle"),
-                        JOptionPane.ERROR_MESSAGE);
-
-            } catch (MalformedURLException e) {
-                e.printStackTrace();
-                JOptionPane.showMessageDialog(null, e.getMessage(), _resBundle.getString("paramDispErrorTitle"),
-                        JOptionPane.ERROR_MESSAGE);
-
-            } catch (IOException e) {
-                JOptionPane.showMessageDialog(null, e.toString(), _resBundle.getString("ioErrorTitle"),
-                        JOptionPane.ERROR_MESSAGE);
-
-            } catch (Exception e) {
-                e.printStackTrace();
-                AppUtilities.showException(null, _resBundle.getString("unexpectedTitle"),
-                        _resBundle.getString("unexpectedMsg"), e);
-            }
-        }
+        if (nonNull(theFile))
+            openFile(theFile);
     }
 
     /**
@@ -353,135 +373,118 @@ public class Atmosphere extends MDIApplication {
         // Set up the file menu.
         List<String[]> menuStrings = new ArrayList();
         String[] row = new String[3];
-        row[0] = _resBundle.getString("newItemText");
-        row[1] = _resBundle.getString("newItemKey");
+        row[0] = RESBUNDLE.getString("newItemText");
+        row[1] = RESBUNDLE.getString("newItemKey");
         row[2] = "handleNew";
         menuStrings.add(row);
         row = new String[3];
-        row[0] = _resBundle.getString("openItemText");
-        row[1] = _resBundle.getString("openItemKey");
+        row[0] = RESBUNDLE.getString("openItemText");
+        row[1] = RESBUNDLE.getString("openItemKey");
         row[2] = "handleOpen";
         menuStrings.add(row);
         menuStrings.add(new String[3]);	//	Blank line
         row = new String[3];
-        row[0] = _resBundle.getString("closeItemText");
-        row[1] = _resBundle.getString("closeItemKey");
+        row[0] = RESBUNDLE.getString("closeItemText");
+        row[1] = RESBUNDLE.getString("closeItemKey");
         row[2] = "handleClose";
         menuStrings.add(row);
         row = new String[3];
-        row[0] = _resBundle.getString("saveItemText");
-        row[1] = _resBundle.getString("saveItemKey");
+        row[0] = RESBUNDLE.getString("saveItemText");
+        row[1] = RESBUNDLE.getString("saveItemKey");
         row[2] = "handleSave";
         menuStrings.add(row);
         row = new String[3];
-        row[0] = _resBundle.getString("saveAsItemText");
+        row[0] = RESBUNDLE.getString("saveAsItemText");
         row[1] = null;
         row[2] = "handleSaveAs";
         menuStrings.add(row);
 
-        JMenu menu = AppUtilities.buildMenu(this, _resBundle.getString("fileMenuText"), menuStrings);
+        JMenu menu = AppUtilities.buildMenu(this, RESBUNDLE.getString("fileMenuText"), menuStrings);
         menuBar.add(menu);
 
         //  Add a Quit menu item.
-        QuitJMenuItem quit = this.getQuitJMenuItem();
-        quit.addActionListener(new ActionListener() {
+        setQuitHandler(new QuitHandler() {
             @Override
-            public void actionPerformed(ActionEvent e) {
-                handleQuit(e);
+            public void handleQuitRequestWith​(QuitEvent e, QuitResponse response) {
+                handleQuit(e, response);
             }
         });
-        if (!QuitJMenuItem.isAutomaticallyPresent()) {
-            menu.addSeparator();
-            menu.add(quit);
-        }
 
         // Set up the edit menu.
         menuStrings.clear();
         row = new String[3];
-        row[0] = _resBundle.getString("undoItemText");
-        row[1] = _resBundle.getString("undoItemKey");
+        row[0] = RESBUNDLE.getString("undoItemText");
+        row[1] = RESBUNDLE.getString("undoItemKey");
         row[2] = null;
         menuStrings.add(row);
         row = new String[3];
-        row[0] = _resBundle.getString("redoItemText");
+        row[0] = RESBUNDLE.getString("redoItemText");
         row[1] = null;
         row[2] = null;
         menuStrings.add(row);
         menuStrings.add(new String[3]);	//	Blank line.
         row = new String[3];
-        row[0] = _resBundle.getString("cutItemText");
-        row[1] = _resBundle.getString("cutItemKey");
+        row[0] = RESBUNDLE.getString("cutItemText");
+        row[1] = RESBUNDLE.getString("cutItemKey");
         row[2] = null;
         menuStrings.add(row);
         row = new String[3];
-        row[0] = _resBundle.getString("copyItemText");
-        row[1] = _resBundle.getString("copyItemKey");
+        row[0] = RESBUNDLE.getString("copyItemText");
+        row[1] = RESBUNDLE.getString("copyItemKey");
         row[2] = null;
         menuStrings.add(row);
         row = new String[3];
-        row[0] = _resBundle.getString("pasteItemText");
-        row[1] = _resBundle.getString("pasteItemKey");
+        row[0] = RESBUNDLE.getString("pasteItemText");
+        row[1] = RESBUNDLE.getString("pasteItemKey");
         row[2] = null;
         menuStrings.add(row);
-        menu = AppUtilities.buildMenu(this, _resBundle.getString("editMenuText"), menuStrings);
+        menu = AppUtilities.buildMenu(this, RESBUNDLE.getString("editMenuText"), menuStrings);
         menuBar.add(menu);
 
         //  Create a Window's menu.
         if (windowsMenu) {
-            menu = this.newWindowsMenu(_resBundle.getString("windowsMenuText"));
+            menu = newWindowsMenu(RESBUNDLE.getString("windowsMenuText"));
             menuBar.add(menu);
         }
 
-        //	Create an about menu item.
-        AboutJMenuItem about = createAboutMenuItem();
-
-        //	Create a "Help" menu for non-MacOS platforms.
-        if (!AboutJMenuItem.isAutomaticallyPresent()) {
-            //	Create Help menu.
-            menu = new JMenu(_resBundle.getString("helpMenuText"));
-            menuBar.add(menu);
-
-            //	Add the "About" item to the Help menu.
-            menu.add(about);
-        }
+        //	Register an about menu handler.
+        setAboutHandler(createAboutHandler());
 
         return menuBar;
     }
 
     /**
-     * Create an about menu item for use in this application.
+     * Create an about menu handler for use in this application.
      *
      * @return the about menu for this application.
      */
-    @Override
-    public AboutJMenuItem createAboutMenuItem() {
-
-        AboutJMenuItem about = this.getAboutJMenuItem();
-        about.addActionListener(new ActionListener() {
+    public AboutHandler createAboutHandler() {
+        
+        AboutHandler about = new AboutHandler() {
             @Override
-            public void actionPerformed(ActionEvent e) {
+            public void handleAbout​(AboutEvent e) {
 
                 //  Load in the application's icon image.
                 Icon appIcon = null;
 
                 try {
-                    URL imgURL = ClassLoader.getSystemResource(_resBundle.getString("applicationIconURL"));
+                    URL imgURL = ClassLoader.getSystemResource(RESBUNDLE.getString("applicationIconURL"));
                     appIcon = new ImageIcon(imgURL);
                 } catch (Exception ex) {
                     ex.printStackTrace();
                 }
 
-                if (appIcon == null)
+                if (isNull(appIcon)) 
                     //  Use a generic icon since this app can't read it's custom icon.
                     appIcon = UIManager.getIcon("OptionPane.informationIcon");
 
                 //  Read in the about box text information.
-                String credits = readAboutText(_resBundle.getString("aboutTextURLStr"));
+                String credits = readAboutText(RESBUNDLE.getString("aboutTextURLStr"));
 
-                String aName = _resBundle.getString("appName");
-                String aVersion = _resBundle.getString("appVersion");
-                String aModDate = _resBundle.getString("appModDate");
-                String copyright = _resBundle.getString("copyright");
+                String aName = RESBUNDLE.getString("appName");
+                String aVersion = RESBUNDLE.getString("appVersion");
+                String aModDate = RESBUNDLE.getString("appModDate");
+                String copyright = RESBUNDLE.getString("copyright");
                 StandardMacAboutFrame f = new StandardMacAboutFrame(aName, aVersion + " - " + aModDate);
                 f.setApplicationIcon(appIcon);
                 f.setCopyright(copyright);
@@ -491,13 +494,17 @@ public class Atmosphere extends MDIApplication {
                     public void hyperlinkUpdate(HyperlinkEvent e) {
                         if (e.getEventType() == HyperlinkEvent.EventType.ACTIVATED) {
                             //  Display the selected URL in the default browser for this platform.
-                            BareBonesBrowserLaunch.openURL(e.getURL().toString());
+                            try {
+                                MDIApplication.browse(e.getURL().toURI());
+                            } catch (Exception err) {
+                                err.printStackTrace();
+                            }
                         }
                     }
                 });
                 f.setVisible(true);
             }
-        });
+        };
 
         return about;
     }
@@ -553,9 +560,9 @@ public class Atmosphere extends MDIApplication {
         /**
          * Construct a new AppWindow instance.
          */
-        @SuppressWarnings("LeakingThisInConstructor")
+        @SuppressWarnings({"LeakingThisInConstructor", "OverridableMethodCallInConstructor"})
         public AppWindow() throws Exception {
-            super(_resBundle.getString("untitled") + (++_windowCount > 1 ? " " + String.valueOf(_windowCount) : ""));
+            super(RESBUNDLE.getString("untitled") + (++_windowCount > 1 ? " " + String.valueOf(_windowCount) : ""));
 
             //  Have the window do nothing automatically when it closes.  We handle closing with a WindowListener.
             this.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
@@ -568,7 +575,6 @@ public class Atmosphere extends MDIApplication {
             initParams();
 
             //	Display input boxes for all the parameters in this window.
-            int i = 0;
             List<String> pLabels = new ArrayList();
             pLabels.add("altitude");
             pLabels.add("rho");
@@ -594,13 +600,13 @@ public class Atmosphere extends MDIApplication {
             cp.setLayout(new BorderLayout());
 
             // Create an info region at the top.
-            cp.add(layoutInfoRgn(_resBundle.getString("appName"),
-                    _resBundle.getString("versionTxt") + " " + _resBundle.getString("appVersion"),
-                    _resBundle.getString("writtenByTxt") + "  " + _resBundle.getString("appAuthor"),
-                    _resBundle.getString("appModDate")), BorderLayout.NORTH);
+            cp.add(layoutInfoRgn(RESBUNDLE.getString("appName"),
+                    RESBUNDLE.getString("versionTxt") + " " + RESBUNDLE.getString("appVersion"),
+                    RESBUNDLE.getString("writtenByTxt") + "  " + RESBUNDLE.getString("appAuthor"),
+                    RESBUNDLE.getString("appModDate")), BorderLayout.NORTH);
 
             //	Add the input parameters to be displayed to the window.
-            cp.add(new ParamDBInputPanel(_pdb, pLabels, 3, _resBundle, null), BorderLayout.CENTER);
+            cp.add(new ParamDBInputPanel(_pdb, pLabels, 3, RESBUNDLE, null), BorderLayout.CENTER);
 
             //  Size the window and position it.
             AppUtilities.positionWindow(this, WIN_WIDTH, WIN_HEIGHT);
@@ -630,7 +636,7 @@ public class Atmosphere extends MDIApplication {
                 public boolean quit() {
                     isQuitting = true;
                     //  Are there any unsaved changes?
-                    if (MacOSUtilities.isMarkedModified(AppWindow.this)) {
+                    if (AppWindow.this.isVisible() &&  MacOSUtilities.isMarkedModified(AppWindow.this)) {
                         //  Ask the user what they want to do.
                         int option = showSaveChangesDialog();
                         if (option == JOptionPane.YES_OPTION) {
@@ -656,12 +662,12 @@ public class Atmosphere extends MDIApplication {
          */
         private int showSaveChangesDialog() {
             AppWindow.this.setVisible(true);
-            Object[] options = {_resBundle.getString("saveChangesSave"),
-                _resBundle.getString("dontSaveChanges"),
-                _resBundle.getString("cancel")};
+            Object[] options = {RESBUNDLE.getString("saveChangesSave"),
+                RESBUNDLE.getString("dontSaveChanges"),
+                RESBUNDLE.getString("cancel")};
             int option = JOptionPane.showOptionDialog(AppWindow.this,
-                    _resBundle.getString("saveChangesMsg"),
-                    _resBundle.getString("selectOptionTitle"),
+                    RESBUNDLE.getString("saveChangesMsg"),
+                    RESBUNDLE.getString("selectOptionTitle"),
                     JOptionPane.YES_NO_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE,
                     null, options, options[0]);
             return option;
@@ -678,7 +684,7 @@ public class Atmosphere extends MDIApplication {
         @Override
         public void setTitle(String title) {
             super.setTitle(title);
-            Atmosphere.this.windowTitleChanged(this);
+            MDIApplication.windowTitleChanged(this);
         }
 
         /**
@@ -717,14 +723,14 @@ public class Atmosphere extends MDIApplication {
             infoRgnPanel.add(infoPanel3, BorderLayout.WEST);
 
             //	Place Clear button.
-            JButton clearAllButton = new JButton(_resBundle.getString("clearAllBtnStr"));
+            JButton clearAllButton = new JButton(RESBUNDLE.getString("clearAllBtnStr"));
             clearAllButton.addActionListener(new ActionListener() {
                 @Override
                 public void actionPerformed(ActionEvent evt) {
                     AutoParam.clearAllParams(_pdb);
                 }
             });
-            clearAllButton.setToolTipText(_resBundle.getString("clearAllToolTip"));
+            clearAllButton.setToolTipText(RESBUNDLE.getString("clearAllToolTip"));
             infoRgnPanel.add(clearAllButton, BorderLayout.EAST);
 
             infoRgnPanel.setBorder(new EmptyBorder(10, 20, 10, 20));
@@ -814,7 +820,7 @@ public class Atmosphere extends MDIApplication {
             aParam.setNumberFormat(nf);
             //	Add help information for this parameter.
             aParam.setHelp(helpIconURL, getHelp("altitude.html"));
-            aParam.setDescription(_resBundle.getString("altToolTip"));
+            aParam.setDescription(RESBUNDLE.getString("altToolTip"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
             // theta parameter
@@ -827,7 +833,7 @@ public class Atmosphere extends MDIApplication {
             aParam.setParamVerifier(new ThetaVerifier());
             aParam.setNumberFormat(nf);
             aParam.setHelp(helpIconURL, getHelp("theta.html"));
-            aParam.setDescription(_resBundle.getString("thetaToolTip"));
+            aParam.setDescription(RESBUNDLE.getString("thetaToolTip"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
             // delta parameter
@@ -840,7 +846,7 @@ public class Atmosphere extends MDIApplication {
             aParam.setParamVerifier(new DeltaVerifier());
             aParam.setNumberFormat(nf);
             aParam.setHelp(helpIconURL, getHelp("delta.html"));
-            aParam.setDescription(_resBundle.getString("deltaToolTip"));
+            aParam.setDescription(RESBUNDLE.getString("deltaToolTip"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
             // sigma parameter
@@ -853,7 +859,7 @@ public class Atmosphere extends MDIApplication {
             aParam.setParamVerifier(new SigmaVerifier());
             aParam.setNumberFormat(nf);
             aParam.setHelp(helpIconURL, getHelp("sigma.html"));
-            aParam.setDescription(_resBundle.getString("sigmaToolTip"));
+            aParam.setDescription(RESBUNDLE.getString("sigmaToolTip"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
             // density parameter
@@ -866,7 +872,7 @@ public class Atmosphere extends MDIApplication {
             aParam.setNumberFormat(nf);
             aParam.setParamVerifier(new DensityVerifier());
             aParam.setHelp(helpIconURL, getHelp("rho.html"));
-            aParam.setDescription(_resBundle.getString("rhoToolTip"));
+            aParam.setDescription(RESBUNDLE.getString("rhoToolTip"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
             // pressure parameter
@@ -879,7 +885,7 @@ public class Atmosphere extends MDIApplication {
             aParam.setParamVerifier(new PressureVerifier());
             aParam.setNumberFormat(nf);
             aParam.setHelp(helpIconURL, getHelp("P.html"));
-            aParam.setDescription(_resBundle.getString("PresToolTip"));
+            aParam.setDescription(RESBUNDLE.getString("PresToolTip"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
             // temperature parameter
@@ -892,7 +898,7 @@ public class Atmosphere extends MDIApplication {
             aParam.setParamVerifier(new TemperatureVerifier());
             aParam.setNumberFormat(nf);
             aParam.setHelp(helpIconURL, getHelp("T.html"));
-            aParam.setDescription(_resBundle.getString("TempToolTip"));
+            aParam.setDescription(RESBUNDLE.getString("TempToolTip"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
             // speed of sound parameter
@@ -905,7 +911,7 @@ public class Atmosphere extends MDIApplication {
             aParam.setParamVerifier(new SpeedOfSoundVerifier());
             aParam.setNumberFormat(nf);
             aParam.setHelp(helpIconURL, getHelp("a.html"));
-            aParam.setDescription(_resBundle.getString("SpdSndToolTip"));
+            aParam.setDescription(RESBUNDLE.getString("SpdSndToolTip"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
             // Mach number parameter
@@ -919,7 +925,7 @@ public class Atmosphere extends MDIApplication {
             aParam = new AutoParam("M", imgURL, Dimensionless.UNIT, methodLst, _pdb);
             aParam.setNumberFormat(nf);
             aParam.setHelp(helpIconURL, getHelp("Mach.html"));
-            aParam.setDescription(_resBundle.getString("MachToolTip"));
+            aParam.setDescription(RESBUNDLE.getString("MachToolTip"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
             // True airspeed parameter
@@ -932,7 +938,7 @@ public class Atmosphere extends MDIApplication {
             aParam.setParamVerifier(new VTVerifier(_pdb, "VC", "VE"));
             aParam.setNumberFormat(nf);
             aParam.setHelp(helpIconURL, getHelp("VT.html"));
-            aParam.setDescription(_resBundle.getString("VTToolTip"));
+            aParam.setDescription(RESBUNDLE.getString("VTToolTip"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
             // Equivalent airspeed parameter
@@ -945,7 +951,7 @@ public class Atmosphere extends MDIApplication {
             aParam.setParamVerifier(new VEVerifier(_pdb, "VC", "VT"));
             aParam.setNumberFormat(nf);
             aParam.setHelp(helpIconURL, getHelp("VE.html"));
-            aParam.setDescription(_resBundle.getString("VEToolTip"));
+            aParam.setDescription(RESBUNDLE.getString("VEToolTip"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
             // Calibrated airspeed parameter
@@ -956,7 +962,7 @@ public class Atmosphere extends MDIApplication {
             aParam.setParamVerifier(new VCVerifier(_pdb, "VE", "VT"));
             aParam.setNumberFormat(nf);
             aParam.setHelp(helpIconURL, getHelp("VC.html"));
-            aParam.setDescription(_resBundle.getString("VCToolTip"));
+            aParam.setDescription(RESBUNDLE.getString("VCToolTip"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
             // Dynamic pressure parameter
@@ -966,7 +972,7 @@ public class Atmosphere extends MDIApplication {
             aParam.setNumberFormat(nf);
             aParam.setAvailUnits(presUnits);
             aParam.setHelp(helpIconURL, getHelp("qbar.html"));
-            aParam.setDescription(_resBundle.getString("qbarToolTip"));
+            aParam.setDescription(RESBUNDLE.getString("qbarToolTip"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
             // Total Pressure parameter
@@ -976,7 +982,7 @@ public class Atmosphere extends MDIApplication {
             aParam.setNumberFormat(nf);
             aParam.setAvailUnits(presUnits);
             aParam.setHelp(helpIconURL, getHelp("PT.html"));
-            aParam.setDescription(_resBundle.getString("PTToolTip"));
+            aParam.setDescription(RESBUNDLE.getString("PTToolTip"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
             // Total Temperature parameter
@@ -986,7 +992,7 @@ public class Atmosphere extends MDIApplication {
             aParam.setNumberFormat(nf);
             aParam.setAvailUnits(tempUnits);
             aParam.setHelp(helpIconURL, getHelp("TT.html"));
-            aParam.setDescription(_resBundle.getString("TTToolTip"));
+            aParam.setDescription(RESBUNDLE.getString("TTToolTip"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
             // Total Density parameter
@@ -996,7 +1002,7 @@ public class Atmosphere extends MDIApplication {
             aParam.setAvailUnits(densUnits);
             aParam.setNumberFormat(nf);
             aParam.setHelp(helpIconURL, getHelp("rhoT.html"));
-            aParam.setDescription(_resBundle.getString("rhoTToolTip"));
+            aParam.setDescription(RESBUNDLE.getString("rhoTToolTip"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
             // Dynamic Viscosity parameter
@@ -1006,7 +1012,7 @@ public class Atmosphere extends MDIApplication {
             aParam.setAvailUnits(viscUnits);
             aParam.setNumberFormat(nf);
             aParam.setHelp(helpIconURL, getHelp("mu.html"));
-            aParam.setDescription(_resBundle.getString("muToolTip"));
+            aParam.setDescription(RESBUNDLE.getString("muToolTip"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
             // Reynolds number per unit length parameter
@@ -1016,7 +1022,7 @@ public class Atmosphere extends MDIApplication {
             aParam.setAvailUnits(invLUnits);
             aParam.setNumberFormat(nf);
             aParam.setHelp(helpIconURL, getHelp("Repl.html"));
-            aParam.setDescription(_resBundle.getString("ReLToolTip"));
+            aParam.setDescription(RESBUNDLE.getString("ReLToolTip"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
             // Have each parameter link up with the parameters that it depends on.
@@ -1029,7 +1035,7 @@ public class Atmosphere extends MDIApplication {
          * resource with the specified resource bundle item name.
          */
         private URL getResource(String resName) {
-            return this.getClass().getResource(_resBundle.getString(resName));
+            return this.getClass().getResource(RESBUNDLE.getString(resName));
         }
 
         /**
@@ -1069,10 +1075,10 @@ public class Atmosphere extends MDIApplication {
          */
         void doSaveAs() {
             // Bring up a file chooser.
-            String extension = _resBundle.getString("extension");
+            String extension = RESBUNDLE.getString("extension");
             ExtFilenameFilter fnFilter = new ExtFilenameFilter(extension);
-            String msg = MessageFormat.format(_resBundle.getString("fileSaveDialogMsg"),"atmosphere model");
-            String name = _resBundle.getString("untitled");
+            String msg = MessageFormat.format(RESBUNDLE.getString("fileSaveDialogMsg"),"atmosphere model");
+            String name = RESBUNDLE.getString("untitled");
             String dir = null;
             File theFile = MacOSUtilities.getProxyIcon(this);
             if (theFile != null) {
@@ -1080,8 +1086,8 @@ public class Atmosphere extends MDIApplication {
                 dir = theFile.getParent();
             }
             theFile = AppUtilities.selectFile4Save(this, msg, dir, name,
-                    fnFilter, extension, _resBundle.getString("fileExistsMsgFmt"),
-                    _resBundle.getString("warningTitle"));
+                    fnFilter, extension, RESBUNDLE.getString("fileExistsMsgFmt"),
+                    RESBUNDLE.getString("warningTitle"));
 
             if (theFile != null) {
                 // Write out the values of all the parameters to an XML file.
@@ -1098,7 +1104,7 @@ public class Atmosphere extends MDIApplication {
             try {
                 //  Create a list of comments (for human reader consumption).
                 FastTable<String> comments = FastTable.newInstance();
-                comments.add("File created by:  " + _resBundle.getString("appName") + ", " + _resBundle.getString("appVersion"));
+                comments.add("File created by:  " + RESBUNDLE.getString("appName") + ", " + RESBUNDLE.getString("appVersion"));
                 comments.add("Date written:  " + DateFormat.getDateTimeInstance().format(new Date()));
 
                 //  Sort the parameter database into input and output parameters.
@@ -1138,13 +1144,13 @@ public class Atmosphere extends MDIApplication {
                 isEmpty = false;
 
             } catch (IOException e) {
-                JOptionPane.showMessageDialog(this, e.toString(), _resBundle.getString("ioErrorTitle"),
+                JOptionPane.showMessageDialog(this, e.toString(), RESBUNDLE.getString("ioErrorTitle"),
                         JOptionPane.ERROR_MESSAGE);
 
             } catch (XMLStreamException e) {
                 System.err.println("Error:  " + e);
                 e.printStackTrace();
-                JOptionPane.showMessageDialog(this, e.toString(), _resBundle.getString("unexpectedTitle"),
+                JOptionPane.showMessageDialog(this, e.toString(), RESBUNDLE.getString("unexpectedTitle"),
                         JOptionPane.ERROR_MESSAGE);
             }
         }

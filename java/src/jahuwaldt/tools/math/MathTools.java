@@ -27,7 +27,7 @@ import java.math.BigInteger;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt, Date: September 29, 1997
- * @version September 26, 2015
+ * @version December 4, 2023
  */
 public final class MathTools {
 
@@ -125,6 +125,7 @@ public final class MathTools {
      * @see Math#cbrt(double)
      * @deprecated 
      */
+    @Deprecated
     public static double cubeRoot(double x) {
 //      double value;
 //      
@@ -212,6 +213,7 @@ public final class MathTools {
      * @see Math#log10(double) 
      * @deprecated 
      */
+    @Deprecated
     public static double log10(double x) {
         //return Math.log(x)/LOG10;
         return Math.log10(x);   //  Added with Java 1.5.
@@ -490,6 +492,7 @@ public final class MathTools {
      * @see Math#cosh(double) 
      * @deprecated 
      */
+    @Deprecated
     public static double cosh(double x) {
         return Math.cosh(x);
     }
@@ -502,6 +505,7 @@ public final class MathTools {
      * @see Math#sinh(double) 
      * @deprecated 
      */
+    @Deprecated
     public static double sinh(double x) {
         return Math.sinh(x);
     }
@@ -514,6 +518,7 @@ public final class MathTools {
      * @see Math#tanh(double) 
      * @deprecated 
      */
+    @Deprecated
     public static double tanh(double x) {
         return Math.tanh(x);
     }
