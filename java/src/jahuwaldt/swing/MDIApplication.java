@@ -38,7 +38,7 @@ import javax.swing.*;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: April 25, 2004
- * @version December 5, 2023
+ * @version December 11, 2023
  */
 public class MDIApplication {
 
@@ -50,7 +50,7 @@ public class MDIApplication {
 	/**
 	 * The name of the application.
 	 */
-	private static String name;
+	private String name;
     
     /**
      * A reference to the AWT Desktop.
@@ -101,6 +101,12 @@ public class MDIApplication {
      * Flag indicating if the application should quit when the last window is closed.
      */
     private static boolean quitOnClose = !AppUtilities.isMacOS();
+    
+    private QuitJMenuItem quitJMenuItem = null;
+    private AboutJMenuItem aboutJMenuItem = null;
+    
+    private static AboutHandler aboutHdlr = null;
+    
 
     //-------------------------------------------------------------------------
     /**
@@ -152,7 +158,7 @@ public class MDIApplication {
 	 * Set the name of the application.
 	 * @param appName the name of the application
 	 */
-	public static final void setName(String appName) {
+	public final void setName(String appName) {
 		name = appName;
 	}
 	
@@ -160,7 +166,7 @@ public class MDIApplication {
 	 * Get the name of the application.
 	 * @return the name of the application
 	 */
-	public static String getName() {
+	public String getName() {
 		if (isNull(name))
 			name = "";
 		return name;
@@ -277,6 +283,28 @@ public class MDIApplication {
         return quitOnClose;
     }
 
+	/**
+	 * Get the Quit item as a Swing menu item. This item will automatically have the correct
+     * text and shortcut key for the platform and will have an ActionListener registered
+     * that will call System.exit(0) if the ActionEvent is triggered.
+     * 
+	 * @return the Quit Swing menu item
+	 */
+	public QuitJMenuItem getQuitJMenuItem() {
+		if (isNull(quitJMenuItem)) {
+			quitJMenuItem = new QuitJMenuItem(this);
+            quitJMenuItem.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    //  Ask Java to quit if the user selects this menu item.
+                    //  The quit handler (if one is registered) will be called automatically.
+                    System.exit(0);
+                }
+            });
+        }
+		return quitJMenuItem;
+	}
+	
     /**
      * Register the supplied window with the list of windows managed by this
      * MDIApplication. When the window is made visible, it will be added to the "Windows"
@@ -384,10 +412,34 @@ public class MDIApplication {
      * Desktop.Action.APP_ABOUT action.
      */
     public static void setAboutHandler(AboutHandler aboutHandler) {
+        aboutHdlr = aboutHandler;
         if (Desktop.isDesktopSupported() && desktop.isSupported(Desktop.Action.APP_ABOUT))
             desktop.setAboutHandler(aboutHandler);
     }
     
+	/**
+	 * Get the About item as a Swing menu item. This item will automatically have the correct
+     * text and will have an ActionListener registered that will call the registered AboutHandler
+     * if the ActionEvent is triggered.
+     * 
+	 * @return the About Swing menu item
+	 */
+	public AboutJMenuItem getAboutJMenuItem() {
+		if (isNull(aboutJMenuItem)) {
+			aboutJMenuItem = new AboutJMenuItem(this);
+            aboutJMenuItem.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    if (nonNull(aboutHdlr)) {
+                        AboutEvent ae = new AboutEvent();
+                        aboutHdlr.handleAbout(ae);
+                    }
+                }
+            });
+        }
+		return aboutJMenuItem;
+	}
+	
     /**
      * Installs the handler which is notified when the application is asked to open a list
      * of files.
@@ -596,10 +648,11 @@ public class MDIApplication {
      * separate "window closing" event to each window. This gives each window an
      * opportunity to cancel the quit process.
      *
-     * @param event The event that caused this method to be called.
-     * @param response the one-shot response object used to cancel or proceed with the quit action.
+     * @param event The event that caused this method to be called or null if none.
+     * @param response the one-shot response object used to cancel or proceed with the quit action or null if none.
+     * @return True if the application can proceed with the quit or false if it shoudl be canceled.
      */
-    public static synchronized void handleQuit(QuitEvent event, QuitResponse response) {
+    public static synchronized boolean handleQuit(QuitEvent event, QuitResponse response) {
 
         boolean quitFlag = true;
         if (!quitList.isEmpty()) {
@@ -625,6 +678,8 @@ public class MDIApplication {
             else
                 response.cancelQuit();
         }
+        
+        return quitFlag;
     }
 
 }

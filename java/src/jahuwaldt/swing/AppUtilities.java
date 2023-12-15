@@ -37,7 +37,7 @@ import javax.swing.*;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: February 16, 2000
- * @version December 4, 2023
+ * @version December 12, 2023
  */
 public class AppUtilities {
 
@@ -567,7 +567,7 @@ public class AppUtilities {
         if (accelerator != null && !accelerator.equals("")) {
             // Add the accelerator key.
             Toolkit tk = Toolkit.getDefaultToolkit();
-            int accCharMask = tk.getMenuShortcutKeyMask();
+            int accCharMask = tk.getMenuShortcutKeyMaskEx();
             menuItem.setAccelerator(KeyStroke.getKeyStroke(accelerator.charAt(0), accCharMask, false));
         }
 

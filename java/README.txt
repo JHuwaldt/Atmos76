@@ -1,7 +1,7 @@
 README for:  1976 Standard Atmosphere
 Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
-Version:  1.6.3
-Date:  December 8, 2023
+Version:  1.6.4
+Date:  December 14, 2023
 Web site:  http://thehuwaldtfamily.org/java/Applications/StdAtmosphere/StdAtmosphere.html
 
 
@@ -36,6 +36,9 @@ You may want to create a shell script to do this for you.
 
 
 Revision History:
+Version: 1.6.4 14-DEC-2023
+* Fixed a but on on-MacOS platforms that was introduced with the last update.
+
 Version: 1.6.3 08-DEC-2023
 * Modified to remove the seriously out of date MRJAdapter and Bare Bones Browser Launcher libraries and replaced them with the now standard java.awt.Desktop class.
 * Modified MacOS application bundle to work better on modern versions of MacOS.

@@ -26,10 +26,12 @@ import jahuwaldt.js.ParamTools.*;
 import jahuwaldt.js.param.Parameter;
 import jahuwaldt.js.pmethods.stdatmos.*;
 import jahuwaldt.swing.*;
-import jahuwaldt.swing.SplashScreen;
 import jahuwaldt.util.BrowserHelp;
 import jahuwaldt.util.GeneralFormat;
-import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.Container;
+import java.awt.FileDialog;
+import java.awt.Frame;
 import java.awt.desktop.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -40,10 +42,10 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.text.DateFormat;
 import java.text.MessageFormat;
+import static java.util.Objects.isNull;
+import static java.util.Objects.nonNull;
 import java.util.*;
-import java.util.List;
 import java.util.jar.JarEntry;
-import static java.util.Objects.*;
 import javax.measure.quantity.Dimensionless;
 import javax.measure.unit.NonSI;
 import javax.measure.unit.SI;
@@ -66,7 +68,7 @@ import javolution.xml.stream.XMLStreamException;
  * <p>Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: September 29, 1998
- * @version December 9, 2023
+ * @version December 12, 2023
  */
 public class Atmosphere extends MDIApplication {
     private static final short WIN_WIDTH = 740;     // Application frame width & height.
@@ -401,15 +403,21 @@ public class Atmosphere extends MDIApplication {
 
         JMenu menu = AppUtilities.buildMenu(this, RESBUNDLE.getString("fileMenuText"), menuStrings);
         menuBar.add(menu);
-
-        //  Add a Quit menu item.
+        
+        //  Add a Quit menu item (if it isn't automatically present).
+        if (!QuitJMenuItem.isAutomaticallyPresent()) {
+            menu.addSeparator();
+            menu.add(this.getQuitJMenuItem());
+        }
+        
+        //  Add a Quit handler to ask the user if they want to save unsaved changes before quitting.
         setQuitHandler(new QuitHandler() {
             @Override
             public void handleQuitRequestWith​(QuitEvent e, QuitResponse response) {
                 handleQuit(e, response);
             }
         });
-
+        
         // Set up the edit menu.
         menuStrings.clear();
         row = new String[3];
@@ -447,9 +455,19 @@ public class Atmosphere extends MDIApplication {
             menuBar.add(menu);
         }
 
-        //	Register an about menu handler.
+        //	Register an about menu item handler.
         setAboutHandler(createAboutHandler());
-
+        
+        //  Create an about menu item (if not automatically present).
+        if (!AboutJMenuItem.isAutomaticallyPresent()) {
+            //  Create Help menu.
+            menu = new JMenu(RESBUNDLE.getString("helpMenuText"));
+            menuBar.add(menu);
+            
+            //  Add the "About" item to the Help menu.
+            menu.add(this.getAboutJMenuItem());
+        }
+        
         return menuBar;
     }
 
