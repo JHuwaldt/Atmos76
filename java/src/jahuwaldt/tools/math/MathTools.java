@@ -1,7 +1,7 @@
 /**
  * MathTools -- A collection of useful math utility routines.
  * 
- * Copyright (C) 1999-2015, Joseph A. Huwaldt. All rights reserved.
+ * Copyright (C) 1999-2023, Joseph A. Huwaldt. All rights reserved.
  * 
  * This library is free software; you can redistribute it and/or modify it under the terms
  * of the GNU Lesser General Public License as published by the Free Software Foundation;
