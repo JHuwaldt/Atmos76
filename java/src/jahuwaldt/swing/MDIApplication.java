@@ -38,7 +38,7 @@ import javax.swing.*;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: April 25, 2004
- * @version December 11, 2023
+ * @version December 16, 2023
  */
 public class MDIApplication {
 
@@ -104,8 +104,10 @@ public class MDIApplication {
     
     private QuitJMenuItem quitJMenuItem = null;
     private AboutJMenuItem aboutJMenuItem = null;
+    private PreferencesJMenuItem prefsJMenuItem = null;
     
     private static AboutHandler aboutHdlr = null;
+    private static PreferencesHandler prefsHdlr = null;
     
 
     //-------------------------------------------------------------------------
@@ -236,6 +238,45 @@ public class MDIApplication {
         return prefs;
     }
 
+    /**
+     * Installs a handler to show a custom Preference window for your application.
+     *
+     * @param prefsHandler the handler to respond to the
+     *                     PreferencesHandler.handlePreferences(PreferencesEvent) message
+     * @throws SecurityException if a security manager exists and it denies the
+     * RuntimePermission("canProcessApplicationEvents") permission
+     * @throws UnsupportedOperationException if the current platform does not support the
+     * Desktop.Action.APP_ABOUT action.
+     */
+    public static void setPreferencesHandler(PreferencesHandler preferencesHandler) {
+        prefsHdlr = preferencesHandler;
+        if (Desktop.isDesktopSupported() && desktop.isSupported(Desktop.Action.APP_ABOUT))
+            desktop.setPreferencesHandler(prefsHdlr);
+    }
+    
+	/**
+	 * Get the About item as a Swing menu item. This item will automatically have the correct
+     * text and will have an ActionListener registered that will call the registered AboutHandler
+     * if the ActionEvent is triggered.
+     * 
+	 * @return the About Swing menu item
+	 */
+	public PreferencesJMenuItem getPreferencesJMenuItem() {
+		if (isNull(prefsJMenuItem)) {
+			prefsJMenuItem = new PreferencesJMenuItem();
+            prefsJMenuItem.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    if (nonNull(prefsHdlr)) {
+                        PreferencesEvent pe = new PreferencesEvent();
+                        prefsHdlr.handlePreferences(pe);
+                    }
+                }
+            });
+        }
+		return prefsJMenuItem;
+	}
+	
     /**
      * Used to set the filename filter for this application. This is provided as a
      * convenience for storing the filename filter so that it is accessible throughout an
