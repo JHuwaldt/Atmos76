@@ -37,7 +37,7 @@ You may want to create a shell script to do this for you.
 
 Revision History:
 Version: 1.6.5 13-APR-2024
-* Fixed a but where setting dynamic pressure to a very small value and Mach number to large values would fail to give the correct altitude.
+* Fixed a bug where setting dynamic pressure to a very small value and Mach number to large values would fail to give the correct altitude.
 
 Version: 1.6.4 14-DEC-2023
 * Fixed a but on on-MacOS platforms that was introduced with the last update.
