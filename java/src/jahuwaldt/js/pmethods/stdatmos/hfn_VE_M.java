@@ -1,7 +1,7 @@
 /*
 *   hfn_VE_M -- Calculates altitude as a function of VE and M.
 *   
-*   Copyright (C) 1998 - 2012 by Joseph A. Huwaldt
+*   Copyright (C) 1998 - 2024 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -33,13 +33,13 @@ import jahuwaldt.tools.math.AbstractEvaluatable1D;
 
 
 /**
-*  Calculates the geometric altitude based on equivalant
+*  Calculates the geometric altitude based on equivalent
 *  airspeed and Mach number.
 *
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author   Joseph A. Huwaldt  Date: October 24, 1998
-*  @version  February 18, 2012
+*  @version  April 13, 2024
 **/
 public class hfn_VE_M extends AbstractParamMethod<Length> implements AtmosSharedData {
 	private static final DeltaSigmaTheta deltaSigTheta = new DeltaSigmaTheta();
@@ -67,6 +67,7 @@ public class hfn_VE_M extends AbstractParamMethod<Length> implements AtmosShared
 	*  @return  Geometric altitude in base units of length.
 	*  @throws  RootException if there is a problem with the root solver.
 	**/
+    @Override
 	public Parameter<Length> calc(Parameter[] inputs) throws Exception {
 		double VE = inputs[0].doubleValue(Velocity.UNIT);
 		double M = inputs[1].doubleValue(Dimensionless.UNIT);
@@ -79,7 +80,7 @@ public class hfn_VE_M extends AbstractParamMethod<Length> implements AtmosShared
 		if (sigTheta0 > 2.90694e-15*3.47041 ) {
 			deltaSigTheta.setInitialValue(sigTheta0);	//	The target value we're trying to find.
 			double hMin = atmosModel.minAltitude().doubleValue(SI.METER);
-			h = Roots.findRoot1D( deltaSigTheta, hMin, h, 0.1);
+			h = Roots.findRoot1D( deltaSigTheta, hMin, h, 0.0001);
 		}
 			
 		return Parameter.valueOf(h, Length.UNIT);
@@ -87,7 +88,7 @@ public class hfn_VE_M extends AbstractParamMethod<Length> implements AtmosShared
 
     /**
     *  Calculates the delta sigma-theta factor based on geometric altitude.
-    *  This class' methods are called from the altitude root-finder.
+    *  This classes methods are called from the altitude root-finder.
     **/
     private static class DeltaSigmaTheta extends AbstractEvaluatable1D implements AtmosSharedData {
 	
@@ -98,6 +99,7 @@ public class hfn_VE_M extends AbstractParamMethod<Length> implements AtmosShared
         *  @param   h  Geometric altitude in meters.
         *  @return  The sigma-theta factor at altitude - target sigma-theta factor.
         **/
+        @Override
         public double function(double h) {
             atmosModel.setAltitude(Parameter.valueOf(h, Length.UNIT));		//	Set altitude in meters.
             double sigma = atmosModel.getDensityRatio().getValue();

@@ -1,7 +1,7 @@
 README for:  1976 Standard Atmosphere
 Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
-Version:  1.6.4
-Date:  December 14, 2023
+Version:  1.6.5
+Date:  April 13, 2024
 Web site:  http://thehuwaldtfamily.org/java/Applications/StdAtmosphere/StdAtmosphere.html
 
 
@@ -36,6 +36,9 @@ You may want to create a shell script to do this for you.
 
 
 Revision History:
+Version: 1.6.5 13-APR-2024
+* Fixed a but where setting dynamic pressure to a very small value and Mach number to large values would fail to give the correct altitude.
+
 Version: 1.6.4 14-DEC-2023
 * Fixed a but on on-MacOS platforms that was introduced with the last update.
 
@@ -86,7 +89,7 @@ Began tracking the revision history for this program. This release (1.1.4) fixed
 
 Legal Notice:
 1976 Standard Atmosphere is a program for calculating the properties of a 1976 ICAO Standard Atmosphere.
-Copyright (C) 1998-2023  Joseph A. Huwaldt
+Copyright (C) 1998-2024  Joseph A. Huwaldt
 
 This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
 
