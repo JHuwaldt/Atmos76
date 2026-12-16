@@ -1,19 +1,18 @@
 /**
  * Parameter -- An amount represented by a number and a unit of measure.
  *
- * Copyright (C) 2008-2015 by Joseph A. Huwaldt. All rights reserved.
+ * Copyright (C) 2008-2026 by Joseph A. Huwaldt. All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify it under the terms
  * of the GNU Lesser General Public License as published by the Free Software Foundation;
- * either version 2 of the License, or (at your option) any later version.
+ * either version 3 of the License, or (at your option) any later version.
  *
  * This library is distributed in the hope that it will be useful, but WITHOUT ANY
  * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
  * PARTICULAR PURPOSE. See the GNU Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License along with
- * this program; if not, write to the Free Software Foundation, Inc., 59 Temple Place -
- * Suite 330, Boston, MA 02111-1307, USA. Or visit: http://www.gnu.org/licenses/lgpl.html
+ * this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package jahuwaldt.js.param;
 
@@ -59,7 +58,7 @@ import org.jscience.mathematics.structure.Field;
  * <p> Modified by: Joseph A. Huwaldt</p>
  *
  * @author Joseph A. Huwaldt Date: November 15, 2008
- * @version March 10, 2017
+ * @version December 15, 2026
  *
  * @param <Q> The Quantity (unit type, such as Length or Volume) of this parameter.
  *
