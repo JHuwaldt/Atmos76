@@ -7,17 +7,15 @@
  *   This library is free software; you can redistribute it and/or
  *   modify it under the terms of the GNU Lesser General Public
  *   License as published by the Free Software Foundation; either
- *   version 2.1 of the License, or (at your option) any later version.
+ *   version 3 of the License, or (at your option) any later version.
  *   
  *   This library is distributed in the hope that it will be useful,
  *   but WITHOUT ANY WARRANTY; without even the implied warranty of
  *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- *   Library General Public License for more details.
+ *   Lesser General Public License for more details.
  *
  *  You should have received a copy of the GNU Lesser General Public License
- *  along with this program; if not, write to the Free Software
- *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
- *  Or visit:  http://www.gnu.org/licenses/lgpl.html
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package jahuwaldt.js.ParamTools;
 
@@ -72,6 +70,9 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
      * Determines if the parameter is manually input.
      */
     private boolean _manual = false;
+
+    //  Parameters that always have a value directly tied to this one's.
+    private transient List<AutoParam<?>> _equivalents = new ArrayList<>();
 
     /**
      * Ref. to the current method for calculating this parameter.
@@ -198,6 +199,7 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
     public AutoParam(AutoParamInputs<Q> inputs) throws IllegalArgumentException,
             ConversionException {
         super(inputs.label, inputs.symbolURL, inputs.theUnits);
+        setSymbolIcon(inputs.symbolIcon);
 
         if (inputs.label == null || inputs.label.length() == 0)
             throw new IllegalArgumentException(RESOURCES.getString("noLabelErr"));
@@ -360,6 +362,31 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
         //  Clear the current method (since we are now manual).
         clearCurrMethod();
 
+        //  An equivalent parameter may not also be an input, or the two could disagree.
+        for (AutoParam<?> other : _equivalents) {
+            if (other._manual) {
+                other.makeUndefined();
+                other.makeAutoAndUpdate();
+            }
+        }
+
+    }
+
+    /**
+     * Declare that the given parameters are different forms of the same quantity (such as
+     * a full wing span and a wing panel span). When any one of them is manually input,
+     * the others are switched back to being automatically calculated. Each of them
+     * should have methods that calculate it from the others.
+     *
+     * @param params The equivalent parameters.
+     */
+    public static void makeEquivalent(AutoParam<?>... params) {
+        for (AutoParam<?> param : params) {
+            for (AutoParam<?> other : params) {
+                if (param != other)
+                    param._equivalents.add(other);
+            }
+        }
     }
 
     /**
@@ -497,6 +524,19 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
      * Checks to see if the necessary input parameters are defined. If they are this
      * parameter's value is updated with those input values.
      */
+    /**
+     * Returns true if two values are the same to within round-off, even if they are in
+     * different units. Parameters that are linked both ways rely on this to stop updating
+     * each other.
+     */
+    private boolean isSameValue(Parameter<Q> oldValue, Parameter<?> newValue) {
+        if (!isDefined() || newValue.isNaN())
+            return !isDefined() && newValue.isNaN();
+        double a = oldValue.getValue();
+        double b = ((Parameter<Q>)newValue).to(oldValue.getUnit()).getValue();
+        return Math.abs(a - b) <= 1e-12 * Math.max(1, Math.max(Math.abs(a), Math.abs(b)));
+    }
+
     void updateValue() {
 
         if (isManuallyInput())
@@ -537,7 +577,7 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
             }
 
             Parameter<Q> old_value = this.get();
-            if (!old_value.equals(value)) {
+            if (!isSameValue(old_value, (Parameter<Q>)value)) {
 
                 //  Save off the new value of this parameter and update children.
                 this.set((Parameter<Q>)value);
