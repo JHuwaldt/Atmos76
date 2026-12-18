@@ -816,9 +816,6 @@ public class Atmos76 extends MDIApplication {
                 NonSI.INCH.inverse(),
                 NonSI.FOOT.inverse()};
 
-            //	Get reference to the Help button image.
-            URL helpIconURL = getResource("helpIconImg");
-
             // altitude parameter
             // Create calculation methods.
             ParamMethod[] methodLst = new ParamMethod[5];
@@ -828,8 +825,8 @@ public class Atmos76 extends MDIApplication {
             methodLst[3] = new hfn_VE_M("VE", "M");
             methodLst[4] = new hfn_VE_VC("VE", "VC");
             // Create the new parameter object.
-            URL imgURL = getResource("altLabelImg");
-            AutoParam aParam = new AutoParam("altitude", imgURL, NonSI.FOOT, methodLst, _pdb);
+            AutoParam aParam = new AutoParam("altitude", null, NonSI.FOOT, methodLst, _pdb);
+            aParam.setSymbolIcon(new SymbolIcon("h", null));
             //	Add list of available units to the parameter.
             aParam.setAvailUnits(lengthUnits);
             //	Add a verifier method for this parameter.
@@ -837,7 +834,7 @@ public class Atmos76 extends MDIApplication {
             //	Add a number formatter for this parameter.
             aParam.setNumberFormat(nf);
             //	Add help information for this parameter.
-            aParam.setHelp(helpIconURL, getHelp("altitude.html"));
+            aParam.setHelp(null, getHelp("altitude.html"));
             aParam.setDescription(RESBUNDLE.getString("altToolTip"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
@@ -846,11 +843,11 @@ public class Atmos76 extends MDIApplication {
             methodLst[0] = new thetafn_h("altitude");
             methodLst[1] = new thetafn_T("T");
             methodLst[2] = new thetafn_a("a");
-            imgURL = getResource("thetaLabelImg");
-            aParam = new AutoParam("theta", imgURL, Dimensionless.UNIT, methodLst, _pdb);
+            aParam = new AutoParam("theta", null, Dimensionless.UNIT, methodLst, _pdb);
+            aParam.setSymbolIcon(new SymbolIcon("\u03B8", null));
             aParam.setParamVerifier(new ThetaVerifier());
             aParam.setNumberFormat(nf);
-            aParam.setHelp(helpIconURL, getHelp("theta.html"));
+            aParam.setHelp(null, getHelp("theta.html"));
             aParam.setDescription(RESBUNDLE.getString("thetaToolTip"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
@@ -859,11 +856,11 @@ public class Atmos76 extends MDIApplication {
             methodLst[0] = new deltafn_h("altitude");
             methodLst[1] = new deltafn_P("P");
             methodLst[2] = new deltafn_VC_M("VC", "M");
-            imgURL = getResource("deltaLabelImg");
-            aParam = new AutoParam("delta", imgURL, Dimensionless.UNIT, methodLst, _pdb);
+            aParam = new AutoParam("delta", null, Dimensionless.UNIT, methodLst, _pdb);
+            aParam.setSymbolIcon(new SymbolIcon("\u03B4", null));
             aParam.setParamVerifier(new DeltaVerifier());
             aParam.setNumberFormat(nf);
-            aParam.setHelp(helpIconURL, getHelp("delta.html"));
+            aParam.setHelp(null, getHelp("delta.html"));
             aParam.setDescription(RESBUNDLE.getString("deltaToolTip"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
@@ -872,11 +869,11 @@ public class Atmos76 extends MDIApplication {
             methodLst[0] = new sigmafn_h("altitude");
             methodLst[1] = new sigmafn_rho("rho");
             methodLst[2] = new sigmafn_VE_VT("VE", "VT");
-            imgURL = getResource("sigmaLabelImg");
-            aParam = new AutoParam("sigma", imgURL, Dimensionless.UNIT, methodLst, _pdb);
+            aParam = new AutoParam("sigma", null, Dimensionless.UNIT, methodLst, _pdb);
+            aParam.setSymbolIcon(new SymbolIcon("\u03C3", null));
             aParam.setParamVerifier(new SigmaVerifier());
             aParam.setNumberFormat(nf);
-            aParam.setHelp(helpIconURL, getHelp("sigma.html"));
+            aParam.setHelp(null, getHelp("sigma.html"));
             aParam.setDescription(RESBUNDLE.getString("sigmaToolTip"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
@@ -884,12 +881,12 @@ public class Atmos76 extends MDIApplication {
             methodLst = new ParamMethod[2];
             methodLst[0] = new rhofn_sigma("sigma");
             methodLst[1] = new rhofn_M_rhoT("M", "rhoT");
-            imgURL = getResource("rhoLabelImg");
-            aParam = new AutoParam("rho", imgURL, SLUG_PER_CUBIC_FOOT, methodLst, _pdb);
+            aParam = new AutoParam("rho", null, SLUG_PER_CUBIC_FOOT, methodLst, _pdb);
+            aParam.setSymbolIcon(new SymbolIcon("\u03C1", null));
             aParam.setAvailUnits(densUnits);
             aParam.setNumberFormat(nf);
             aParam.setParamVerifier(new DensityVerifier());
-            aParam.setHelp(helpIconURL, getHelp("rho.html"));
+            aParam.setHelp(null, getHelp("rho.html"));
             aParam.setDescription(RESBUNDLE.getString("rhoToolTip"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
@@ -897,12 +894,12 @@ public class Atmos76 extends MDIApplication {
             methodLst = new ParamMethod[2];
             methodLst[0] = new Pfn_delta("delta");
             methodLst[1] = new Pfn_PT_M("PT", "M");
-            imgURL = getResource("PLabelImg");
-            aParam = new AutoParam("P", imgURL, PSF, methodLst, _pdb);
+            aParam = new AutoParam("P", null, PSF, methodLst, _pdb);
+            aParam.setSymbolIcon(new SymbolIcon("P", null));
             aParam.setAvailUnits(presUnits);
             aParam.setParamVerifier(new PressureVerifier());
             aParam.setNumberFormat(nf);
-            aParam.setHelp(helpIconURL, getHelp("P.html"));
+            aParam.setHelp(null, getHelp("P.html"));
             aParam.setDescription(RESBUNDLE.getString("PresToolTip"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
@@ -910,12 +907,12 @@ public class Atmos76 extends MDIApplication {
             methodLst = new ParamMethod[2];
             methodLst[0] = new Tfn_theta("theta");
             methodLst[1] = new Tfn_M_TT("M", "TT");
-            imgURL = getResource("TLabelImg");
-            aParam = new AutoParam("T", imgURL, NonSI.FAHRENHEIT, methodLst, _pdb);
+            aParam = new AutoParam("T", null, NonSI.FAHRENHEIT, methodLst, _pdb);
+            aParam.setSymbolIcon(new SymbolIcon("T", null));
             aParam.setAvailUnits(tempUnits);
             aParam.setParamVerifier(new TemperatureVerifier());
             aParam.setNumberFormat(nf);
-            aParam.setHelp(helpIconURL, getHelp("T.html"));
+            aParam.setHelp(null, getHelp("T.html"));
             aParam.setDescription(RESBUNDLE.getString("TempToolTip"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
@@ -923,12 +920,12 @@ public class Atmos76 extends MDIApplication {
             methodLst = new ParamMethod[2];
             methodLst[0] = new afn_theta("theta");
             methodLst[1] = new afn_VT_M("VT", "M");
-            imgURL = getResource("aLabelImg");
-            aParam = new AutoParam("a", imgURL, NonSI.KNOT, methodLst, _pdb);
+            aParam = new AutoParam("a", null, NonSI.KNOT, methodLst, _pdb);
+            aParam.setSymbolIcon(new SymbolIcon("a", null));
             aParam.setAvailUnits(spdUnits);
             aParam.setParamVerifier(new SpeedOfSoundVerifier());
             aParam.setNumberFormat(nf);
-            aParam.setHelp(helpIconURL, getHelp("a.html"));
+            aParam.setHelp(null, getHelp("a.html"));
             aParam.setDescription(RESBUNDLE.getString("SpdSndToolTip"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
@@ -939,10 +936,10 @@ public class Atmos76 extends MDIApplication {
             methodLst[2] = new Mfn_TT_T("TT", "T");
             methodLst[3] = new Mfn_rhoT_rho("rhoT", "rho");
             methodLst[4] = new Mfn_VC_delta("VC", "delta");
-            imgURL = getResource("machLabelImg");
-            aParam = new AutoParam("M", imgURL, Dimensionless.UNIT, methodLst, _pdb);
+            aParam = new AutoParam("M", null, Dimensionless.UNIT, methodLst, _pdb);
+            aParam.setSymbolIcon(new SymbolIcon("M", null));
             aParam.setNumberFormat(nf);
-            aParam.setHelp(helpIconURL, getHelp("Mach.html"));
+            aParam.setHelp(null, getHelp("Mach.html"));
             aParam.setDescription(RESBUNDLE.getString("MachToolTip"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
@@ -950,12 +947,12 @@ public class Atmos76 extends MDIApplication {
             methodLst = new ParamMethod[2];
             methodLst[0] = new VTfn_M_a("M", "a");
             methodLst[1] = new VTfn_VE_sigma("VE", "sigma");
-            imgURL = getResource("VTLabelImg");
-            aParam = new AutoParam("VT", imgURL, NonSI.KNOT, methodLst, _pdb);
+            aParam = new AutoParam("VT", null, NonSI.KNOT, methodLst, _pdb);
+            aParam.setSymbolIcon(new SymbolIcon("V", "T"));
             aParam.setAvailUnits(spdUnits);
             aParam.setParamVerifier(new VTVerifier(_pdb, "VC", "VE"));
             aParam.setNumberFormat(nf);
-            aParam.setHelp(helpIconURL, getHelp("VT.html"));
+            aParam.setHelp(null, getHelp("VT.html"));
             aParam.setDescription(RESBUNDLE.getString("VTToolTip"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
@@ -963,97 +960,89 @@ public class Atmos76 extends MDIApplication {
             methodLst = new ParamMethod[2];
             methodLst[0] = new VEfn_VT_sigma("VT", "sigma");
             methodLst[1] = new VEfn_qbar("qbar");
-            imgURL = getResource("VELabelImg");
-            aParam = new AutoParam("VE", imgURL, NonSI.KNOT, methodLst, _pdb);
+            aParam = new AutoParam("VE", null, NonSI.KNOT, methodLst, _pdb);
+            aParam.setSymbolIcon(new SymbolIcon("V", "E"));
             aParam.setAvailUnits(spdUnits);
             aParam.setParamVerifier(new VEVerifier(_pdb, "VC", "VT"));
             aParam.setNumberFormat(nf);
-            aParam.setHelp(helpIconURL, getHelp("VE.html"));
+            aParam.setHelp(null, getHelp("VE.html"));
             aParam.setDescription(RESBUNDLE.getString("VEToolTip"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
             // Calibrated airspeed parameter
             ParamMethod method = new VCfn_PT_P("PT", "P");
-            imgURL = getResource("VCLabelImg");
-            aParam = new AutoParam("VC", imgURL, NonSI.KNOT, method, _pdb);
+            aParam = new AutoParam("VC", null, NonSI.KNOT, method, _pdb);
+            aParam.setSymbolIcon(new SymbolIcon("V", "C"));
             aParam.setAvailUnits(spdUnits);
             aParam.setParamVerifier(new VCVerifier(_pdb, "VE", "VT"));
             aParam.setNumberFormat(nf);
-            aParam.setHelp(helpIconURL, getHelp("VC.html"));
+            aParam.setHelp(null, getHelp("VC.html"));
             aParam.setDescription(RESBUNDLE.getString("VCToolTip"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
             // Dynamic pressure parameter
             method = new qbarfn_VE("VE");
-            imgURL = getResource("qbarLabelImg");
-            aParam = new AutoParam("qbar", imgURL, PSF, method, _pdb);
+            aParam = new AutoParam("qbar", null, PSF, method, _pdb);
+            aParam.setSymbolIcon(new SymbolIcon("q" + SymbolIcon.OVERBAR, null));
             aParam.setNumberFormat(nf);
             aParam.setAvailUnits(presUnits);
-            aParam.setHelp(helpIconURL, getHelp("qbar.html"));
+            aParam.setHelp(null, getHelp("qbar.html"));
             aParam.setDescription(RESBUNDLE.getString("qbarToolTip"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
             // Total Pressure parameter
             method = new PTfn_M_P("M", "P");
-            imgURL = getResource("PTLabelImg");
-            aParam = new AutoParam("PT", imgURL, PSF, method, _pdb);
+            aParam = new AutoParam("PT", null, PSF, method, _pdb);
+            aParam.setSymbolIcon(new SymbolIcon("P", "T"));
             aParam.setNumberFormat(nf);
             aParam.setAvailUnits(presUnits);
-            aParam.setHelp(helpIconURL, getHelp("PT.html"));
+            aParam.setHelp(null, getHelp("PT.html"));
             aParam.setDescription(RESBUNDLE.getString("PTToolTip"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
             // Total Temperature parameter
             method = new TTfn_M_T("M", "T");
-            imgURL = getResource("TTLabelImg");
-            aParam = new AutoParam("TT", imgURL, NonSI.FAHRENHEIT, method, _pdb);
+            aParam = new AutoParam("TT", null, NonSI.FAHRENHEIT, method, _pdb);
+            aParam.setSymbolIcon(new SymbolIcon("T", "T"));
             aParam.setNumberFormat(nf);
             aParam.setAvailUnits(tempUnits);
-            aParam.setHelp(helpIconURL, getHelp("TT.html"));
+            aParam.setHelp(null, getHelp("TT.html"));
             aParam.setDescription(RESBUNDLE.getString("TTToolTip"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
             // Total Density parameter
             method = new rhoTfn_M_rho("M", "rho");
-            imgURL = getResource("rhoTLabelImg");
-            aParam = new AutoParam("rhoT", imgURL, SLUG_PER_CUBIC_FOOT, method, _pdb);
+            aParam = new AutoParam("rhoT", null, SLUG_PER_CUBIC_FOOT, method, _pdb);
+            aParam.setSymbolIcon(new SymbolIcon("\u03C1", "T"));
             aParam.setAvailUnits(densUnits);
             aParam.setNumberFormat(nf);
-            aParam.setHelp(helpIconURL, getHelp("rhoT.html"));
+            aParam.setHelp(null, getHelp("rhoT.html"));
             aParam.setDescription(RESBUNDLE.getString("rhoTToolTip"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
             // Dynamic Viscosity parameter
             method = new mufn_theta("theta");
-            imgURL = getResource("muLabelImg");
-            aParam = new AutoParam("mu", imgURL, POUND_PER_FOOTSECOND, method, _pdb);
+            aParam = new AutoParam("mu", null, POUND_PER_FOOTSECOND, method, _pdb);
+            aParam.setSymbolIcon(new SymbolIcon("\u03BC", null));
             aParam.setAvailUnits(viscUnits);
             aParam.setNumberFormat(nf);
-            aParam.setHelp(helpIconURL, getHelp("mu.html"));
+            aParam.setHelp(null, getHelp("mu.html"));
             aParam.setDescription(RESBUNDLE.getString("muToolTip"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
             // Reynolds number per unit length parameter
             method = new RePerLfn_rho_VT_mu("rho", "VT", "mu");
-            imgURL = getResource("ReplLabelImg");
-            aParam = new AutoParam("Re/l", imgURL, NonSI.FOOT.inverse(), method, _pdb);
+            aParam = new AutoParam("Re/l", null, NonSI.FOOT.inverse(), method, _pdb);
+            aParam.setSymbolIcon(new SymbolIcon("R", "e", "/l"));
             aParam.setAvailUnits(invLUnits);
             aParam.setNumberFormat(nf);
-            aParam.setHelp(helpIconURL, getHelp("Repl.html"));
+            aParam.setHelp(null, getHelp("Repl.html"));
             aParam.setDescription(RESBUNDLE.getString("ReLToolTip"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
             // Have each parameter link up with the parameters that it depends on.
             AutoParam.linkAllParams(_pdb);
 
-        }
-
-        /**
-         * Method that uses the Java class loader to return the URL to a
-         * resource with the specified resource bundle item name.
-         */
-        private URL getResource(String resName) {
-            return this.getClass().getResource(RESBUNDLE.getString(resName));
         }
 
         /**
