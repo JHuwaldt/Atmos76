@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Comments>
+	<String value="File created by:  Atmos76, 1.6.5c"/>
+	<String value="Date written:  Jan 1, 2026 12:00:00 PM"/>
+</Comments>
+<Inputs>
+	<Param label="altitude">
+		<Parameter value="30000.0" unit="ft"/>
+	</Param>
+	<Param label="M">
+		<Parameter value="0.8" unit=""/>
+	</Param>
+</Inputs>
+<Outputs>
+	<Param label="theta">
+		<Parameter value="0.794028751837859" unit=""/>
+	</Param>
+	<Param label="delta">
+		<Parameter value="0.2975438451733156" unit=""/>
+	</Param>
+	<Param label="sigma">
+		<Parameter value="0.37472681599181096" unit=""/>
+	</Param>
+	<Param label="rho">
+		<Parameter value="8.906854512107057E-4" unit="slug/ft³"/>
+	</Param>
+	<Param label="P">
+		<Parameter value="629.6737095376129" unit="psf"/>
+	</Param>
+	<Param label="T">
+		<Parameter value="-47.83112691772271" unit="°F"/>
+	</Param>
+	<Param label="a">
+		<Parameter value="589.4322250010783" unit="kn"/>
+	</Param>
+	<Param label="VT">
+		<Parameter value="471.54578000086269" unit="kn"/>
+	</Param>
+	<Param label="VE">
+		<Parameter value="288.65643859636117" unit="kn"/>
+	</Param>
+	<Param label="VC">
+		<Parameter value="304.18002521979389" unit="kn"/>
+	</Param>
+	<Param label="qbar">
+		<Parameter value="282.09093204447004" unit="psf"/>
+	</Param>
+	<Param label="PT">
+		<Parameter value="959.836828415394" unit="psf"/>
+	</Param>
+	<Param label="TT">
+		<Parameter value="4.884248836808808" unit="°F"/>
+	</Param>
+	<Param label="rhoT">
+		<Parameter value="0.001203641373415138" unit="slug/ft³"/>
+	</Param>
+	<Param label="mu">
+		<Parameter value="9.975121091909401E-6" unit="lb/(ft·s)"/>
+	</Param>
+	<Param label="Re/l">
+		<Parameter value="2286437.19458863" unit="1/ft"/>
+	</Param>
+</Outputs>
