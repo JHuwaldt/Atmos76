@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project name="Atmosphere" default="install" basedir=".">
-    <property name="dispName" value="Atmosphere"/> <!-- Application display name-->
+<project name="Atmos76" default="install" basedir=".">
+    <property name="dispName" value="Atmos76 (Java)"/> <!-- Application display name-->
     <property name="version" value="1.6.5c"/> <!-- MacOS version string -->
     <property name="src" location="src"/> <!-- java source folder -->
     <property name="bin" location="bin"/> <!-- intermediate build products -->
@@ -10,8 +10,8 @@
     <property name="resources" location="resources"/> <!-- location of general java resources -->
     <property name="resources_macosx" location="resources_macosx"/> <!-- location of MacOS specific resources -->
     <property name="compile.debug" value="false"/>
-    <property name="application.resources" value="${dist}/${ant.project.name}.app/Contents/Resources"/>
-    <property name="application.jre" value="${ant.project.name}.app/Contents/jre"/>
+    <property name="application.resources" value="${dist}/${dispName}.app/Contents/Resources"/>
+    <property name="application.jre" value="${dispName}.app/Contents/jre"/>
     <property name="jarbundler.jar" value="jarbundler/jarbundler-3.4.0-SNAPSHOT.jar"/>
     <property name="jre_name" value="universal-11.jre"/>
     <property name="jre_src" location="${user.home}/Programming/Java/MyJavaLib/universal_jre-main"/>
@@ -51,7 +51,7 @@
             <zipgroupfileset refid="lib.jars"/>
             <!-- Inject resources -->
             <fileset dir="${resources}/" excludes="${resources}/Manifest"/>
-            <fileset dir="${src}/" excludes="*/.java"/>
+            <fileset dir="${src}/" excludes="**/*.java"/>
         </jar>
     </target>
     
@@ -66,7 +66,7 @@
 
             <!-- Create the MacOS Application Bundle -->
             <jarbundler dir="${basedir}/${dist}" verbose="true" showPlist="false"
-                name="${ant.project.name}"
+                name="${dispName}"
                 copyright="${copyright}"
                 shortname="${dispName}"
                 signature="${dispName}"
@@ -92,7 +92,7 @@
         
             <!-- Associate document types with this application -->
             <!-- can add: iconFile="icons/Hello Document.icns" -->
-            <documenttype name="1976 Std Atmosphere save file"
+            <documenttype name="Atmos76 save file"
                           extensions="atm76"
                           bundle="true"
                           role="Editor"/>
@@ -107,7 +107,7 @@
         <!-- Copy in a JRE -->
         <mkdir dir="${basedir}/${dist}/${application.jre}/${jre_name}"/>
         <exec executable="cp">
-            <arg line="-R ${jre_src}/${jre_name} ${basedir}/${dist}/${application.jre}"/>
+            <arg line="-R ${jre_src}/${jre_name} &quot;${basedir}/${dist}/${application.jre}&quot;"/>
         </exec>
         
         <!-- Ad hoc sign the executable -->
@@ -131,14 +131,14 @@
     <target name="run" depends="install" description="Run the double-clickable application">
         <!-- Use the exec task to open the application -->
         <exec dir="${basedir}/${dist}" executable="/usr/bin/open" os="Mac OS X">
-            <arg line="${ant.project.name}.app"/>
+            <arg line="&quot;${dispName}.app&quot;"/>
         </exec>
     </target>
     
     <target name="clean" description="Remove build directories">
         <delete dir="${bin}"/>
         <delete dir="${jars}"/>
-        <delete dir="${basedir}/${dist}/${ant.project.name}.app"/>
+        <delete dir="${basedir}/${dist}/${dispName}.app"/>
         <delete includeemptydirs="true" quiet="true">
             <fileset dir="${basedir}/${dist}" includes="*.jar" erroronmissingdir="false" />
         </delete>

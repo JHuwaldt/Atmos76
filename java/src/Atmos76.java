@@ -1,5 +1,5 @@
 /**
- *  Atmosphere  -- A Java Application that calculates the 1976 Standard Atmosphere parameters.
+ *  Atmos76  -- A Java Application that calculates the 1976 Standard Atmosphere parameters.
  *  Copyright (C) 1998-2023, Joseph A. Huwaldt.
  *  All Rights Reserved
  *
@@ -70,7 +70,7 @@ import javolution.xml.stream.XMLStreamException;
  * @author Joseph A. Huwaldt, Date: September 29, 1998
  * @version December 12, 2023
  */
-public class Atmosphere extends MDIApplication {
+public class Atmos76 extends MDIApplication {
     private static final short WIN_WIDTH = 740;     // Application frame width & height.
     private static final short WIN_HEIGHT = 450;
 
@@ -111,11 +111,11 @@ public class Atmosphere extends MDIApplication {
                     System.setProperty("apple.laf.useScreenMenuBar", "true");
 
                     //	Display splash screen at applications startup.
-                    URL resource = Atmosphere.class.getResource(RESBUNDLE.getString("splashScreenImg"));
+                    URL resource = Atmos76.class.getResource(RESBUNDLE.getString("splashScreenImg"));
                     new SplashScreen(resource, null, SplashScreen.ONE_SECOND * 5);
 
                     // Create an instance of our application.
-                    new Atmosphere();
+                    new Atmos76();
 
                 } catch (ParamException e) {
                     e.printStackTrace();
@@ -146,7 +146,7 @@ public class Atmosphere extends MDIApplication {
      * program.
      */
     @SuppressWarnings("OverridableMethodCallInConstructor")
-    public Atmosphere() throws Exception {
+    public Atmos76() throws Exception {
         super(RESBUNDLE.getString("appName"));
         
         // Add an open files handler for MacOS.
@@ -618,7 +618,7 @@ public class Atmosphere extends MDIApplication {
             cp.setLayout(new BorderLayout());
 
             // Create an info region at the top.
-            cp.add(layoutInfoRgn(RESBUNDLE.getString("appName"),
+            cp.add(layoutInfoRgn(RESBUNDLE.getString("appTitle"),
                     RESBUNDLE.getString("versionTxt") + " " + RESBUNDLE.getString("appVersion"),
                     RESBUNDLE.getString("writtenByTxt") + "  " + RESBUNDLE.getString("appAuthor"),
                     RESBUNDLE.getString("appModDate")), BorderLayout.NORTH);
@@ -1204,7 +1204,7 @@ public class Atmosphere extends MDIApplication {
 
         /**
          * A custom XMLBinding that processes ParamDatabase and Param objects
-         * for the Atmosphere program.
+         * for the Atmos76 program.
          */
         private class AtmosXMLBinding extends XMLBinding {
 
@@ -1271,4 +1271,4 @@ public class Atmosphere extends MDIApplication {
 
     }   //  end class AppWindow
 
-}   //  end class Atmosphere
+}   //  end class Atmos76

@@ -1,4 +1,4 @@
-README for:  1976 Standard Atmosphere
+README for:  Atmos76 (1976 Standard Atmosphere)
 Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
 Version:  1.6.5c
 Date:  November 26, 2026
@@ -10,9 +10,9 @@ This Java program models the U.S./ICAO 1976 Standard Atmosphere properties to an
 Installation Instructions:
 
 MacOS:
-You should have received this application as a compressed disk image file (StdAtmosphere_#.#.#_MacOS.dmg). This disk image file, when mounted (by double-clicking on it), should contain the application icon (Atmosphere), this readme file (README.txt), and some license related legalese.
+You should have received this application as a compressed disk image file (Atmos76_Java_#.#.#_MacOS.dmg). This disk image file, when mounted (by double-clicking on it), should contain the application icon (Atmos76 (Java)), this readme file (README.txt), and some license related legalese.
 
-To install this program, simply drag the Atmosphere icon to a convenient location on your hard drive. In MacOS this is usually the "Applications" directory, but you are free to put it anywhere you want.
+To install this program, simply drag the Atmos76 (Java) icon to a convenient location on your hard drive. In MacOS this is usually the "Applications" directory, but you are free to put it anywhere you want.
 
 The application file should work properly on MacOS 14.5 and later right out of the box. No additional software required (you do not need to have Java installed).
 
@@ -21,25 +21,25 @@ On MacOS the security settings will prevent you from being able to run this prog
 1) Open System Preferences
 2) Open Security & Privacy
 3) Scroll down to "Security"
-4) Find a message saying that Atmosphere was prevented from running because it is from an unknown developer and click the "Run Anyway" button.
+4) Find a message saying that Atmos76 (Java) was prevented from running because it is from an unknown developer and click the "Run Anyway" button.
 
-You should be able to run Atmosphere from then on.
+You should be able to run Atmos76 from then on.
 
 
 Windows:
 You will first have to make sure that you have a Java 11 or later Java Runtime Environment (JRE) installed on your computer.  If you do not, you can get it from: https://www.java.com or an open source version from http://azul.com.
 
-You should have received this application as a ZIP archive file (StdAtmosphere_#.#.#_Windows.zip). Uncompress this archive.  It contains an double-clickable JAR file named "Atmosphere.jar", this readme file and some license information.
+You should have received this application as a ZIP archive file (Atmos76_#.#.#_Windows.zip). Uncompress this archive.  It contains an double-clickable JAR file named "Atmos76.jar", this readme file and some license information.
 
-To install this program, simply drag the Atmosphere.jar file to a convenient location on your hard drive.  It should work from anywhere.
+To install this program, simply drag the Atmos76.jar file to a convenient location on your hard drive.  It should work from anywhere.
 
 
 Linux (and many flavors of UNIX):
 You will first have to make sure that you have a Java 11 or later JRE installed on your computer and on your search path.  If you do not, you can get it from: https://www.java.com or an open source version from http://azul.com.
 
-You should have received this application as a compressed archive file (StdAtmosphere_#.#.#_Linux_and_Others.tgz). After decompressing this file using "tar -xvzf StdAtmosphere_#.#.#_Linux_and_Others.tgz", you will get a file named Atmosphere.jar, this read me file and some license information.  This is a "double-clickable" jar file, or you can run it from the command line using:
+You should have received this application as a compressed archive file (Atmos76_#.#.#_Linux_and_Others.tgz). After decompressing this file using "tar -xvzf Atmos76_#.#.#_Linux_and_Others.tgz", you will get a file named Atmos76.jar, this read me file and some license information.  This is a "double-clickable" jar file, or you can run it from the command line using:
 
-java -jar Atmosphere.jar
+java -jar Atmos76.jar
 
 You may want to create a shell script to do this for you.
 
@@ -103,7 +103,7 @@ Began tracking the revision history for this program. This release (1.1.4) fixed
 
 
 Legal Notice:
-1976 Standard Atmosphere is a program for calculating the properties of a 1976 ICAO Standard Atmosphere.
+Atmos76 is a program for calculating the properties of a 1976 ICAO Standard Atmosphere.
 Copyright (C) 1998-2025  Joseph A. Huwaldt
 
 This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
