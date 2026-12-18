@@ -64,6 +64,8 @@ public class DeltaVerifier implements ParamVerifier, AtmosSharedData {
 	public Parameter check(Component root, Parameter value) {
 		if (value.isLessThan(limit))
 			return limit;
+		if (value.isGreaterThan(Parameter.ONE))
+			return Parameter.ONE;	//	Can not exceed the sea-level value.
 		
 		return value;
 	}

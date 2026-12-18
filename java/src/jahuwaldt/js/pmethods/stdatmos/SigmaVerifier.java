@@ -63,6 +63,8 @@ public class SigmaVerifier implements ParamVerifier, AtmosSharedData {
 	public Parameter check(Component root, Parameter value) {
 		if (value.isLessThan(MINSIG))
 			return MINSIG;
+		if (value.isGreaterThan(Parameter.ONE))
+			return Parameter.ONE;	//	Can not exceed the sea-level value.
 		
 		return value;
 	}

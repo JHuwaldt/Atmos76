@@ -43,6 +43,9 @@ import jahuwaldt.tools.math.AbstractEvaluatable1D;
 *  @version  February 18, 2012
 **/
 public class hfn_theta extends AbstractParamMethod<Length> implements AtmosSharedData {
+	//	Geometric altitude (m) of the 11 km geopotential tropopause.
+	private static final double TROPOPAUSE = 11019.1;
+	
 	private static final DeltaThetaEval deltaTheta = new DeltaThetaEval();
 	
 	/**
@@ -67,12 +70,15 @@ public class hfn_theta extends AbstractParamMethod<Length> implements AtmosShare
 	**/
 	public Parameter<Length> calc(Parameter[] inputs) throws Exception {
 		double theta = inputs[0].doubleValue(Dimensionless.UNIT);
-		double h = 11000;			//	Minimum temperature occurs at 11 km altitude.
+		double h = TROPOPAUSE;		//	Minimum temperature occurs at the tropopause (11 km geopotential).
 		
 		if ( theta > 0.75186534790908 ) {
 			deltaTheta.setInitialValue(theta);	//	The target value we are trying to find.
 			double hMin = atmosModel.minAltitude().doubleValue(Length.UNIT);
-			h = Roots.findRoot1D( deltaTheta, hMin, 11000.0, 0.1);
+			if (deltaTheta.function(hMin) <= 0)
+				h = hMin;		//	At or beyond the sea-level value.
+			else
+				h = Roots.findRoot1D( deltaTheta, hMin, TROPOPAUSE, 0.1);
 		}
 		
 		return Parameter.valueOf(h, Length.UNIT);

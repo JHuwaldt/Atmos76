@@ -116,7 +116,7 @@ public class StdAtmos1976 extends StdAtmos {
 	//	tmbtab holds the temperatures at the breakpoints
 	private static final double[] tmbtab = {
 	288.15, 216.65, 216.65, 228.65,
-	270.65, 270.65, 214.65, 186.87 };
+	270.65, 270.65, 214.65, 186.946 };
 	
 	/*
 	 * QG holds the no. of meters to use for the interpolation with
@@ -953,7 +953,7 @@ public class StdAtmos1976 extends StdAtmos {
 			//	Find h in hbtab.
 			boolean found = false;
 			double tm=0;
-			for (int n=1; n < 7; ++n) {
+			for (int n=1; n < 8; ++n) {
 				double hdif = hh - hbtab[n];
 				
 				if (hdif < 0) {
@@ -1070,7 +1070,7 @@ public class StdAtmos1976 extends StdAtmos {
 		if (zft <= 282000)
 			cs = cs/conv1;
 		else
-			cs  = 894.50046;
+			cs  = 899.2658;	//	Speed of sound at 86 km (sqrt(gam*R*186.946/M0)), ft/s.
 		
 		//	Calculate the outputs.
 		theta = t*1.8/tempr;

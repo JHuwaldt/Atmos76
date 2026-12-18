@@ -76,7 +76,10 @@ public class hfn_delta extends AbstractParamMethod<Length> implements AtmosShare
 		if (delta > minDelta.getValue()) {
 			deltaDelta.setInitialValue(delta);	//	The target value we are trying to find.
 			double hMin = atmosModel.minAltitude().doubleValue(SI.METER);
-			h = Roots.findRoot1D( deltaDelta, hMin, h, 0.1);
+			if (deltaDelta.function(hMin) <= 0)
+				h = hMin;		//	At or beyond the sea-level value.
+			else
+				h = Roots.findRoot1D( deltaDelta, hMin, h, 0.1);
 		}
 			
 		return Parameter.valueOf(h, Length.UNIT);

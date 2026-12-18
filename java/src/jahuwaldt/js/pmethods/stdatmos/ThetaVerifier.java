@@ -55,6 +55,8 @@ public class ThetaVerifier implements ParamVerifier {
 	public Parameter check(Component root, Parameter value) {
 		if (value.isLessThan(MINTHETA))
 			return MINTHETA;
+		if (value.isGreaterThan(Parameter.ONE))
+			return Parameter.ONE;	//	Can not exceed the sea-level value.
 				
 		return value;
 	}

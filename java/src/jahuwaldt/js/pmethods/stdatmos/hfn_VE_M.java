@@ -80,7 +80,10 @@ public class hfn_VE_M extends AbstractParamMethod<Length> implements AtmosShared
 		if (sigTheta0 > 2.90694e-15*3.47041 ) {
 			deltaSigTheta.setInitialValue(sigTheta0);	//	The target value we're trying to find.
 			double hMin = atmosModel.minAltitude().doubleValue(SI.METER);
-			h = Roots.findRoot1D( deltaSigTheta, hMin, h, 0.0001);
+			if (deltaSigTheta.function(hMin) <= 0)
+				h = hMin;		//	At or beyond the sea-level value.
+			else
+				h = Roots.findRoot1D( deltaSigTheta, hMin, h, 0.0001);
 		}
 			
 		return Parameter.valueOf(h, Length.UNIT);
@@ -88,7 +91,7 @@ public class hfn_VE_M extends AbstractParamMethod<Length> implements AtmosShared
 
     /**
     *  Calculates the delta sigma-theta factor based on geometric altitude.
-    *  This classes methods are called from the altitude root-finder.
+    *  This class' methods are called from the altitude root-finder.
     **/
     private static class DeltaSigmaTheta extends AbstractEvaluatable1D implements AtmosSharedData {
 	

@@ -72,7 +72,11 @@ public class hfn_VE_VC extends AbstractParamMethod<Length> implements AtmosShare
 		
 		deltaDelta.VE = VE;
 		deltaDelta.VC = VC;
-		double h = Roots.findRoot1D( deltaDelta, hMin, hMax, 0.1);
+		double h;
+		if (deltaDelta.function(hMin) >= 0)
+			h = hMin;		//	At or beyond the sea-level value.
+		else
+			h = Roots.findRoot1D( deltaDelta, hMin, hMax, 0.1);
 		
 		return Parameter.valueOf(h, Length.UNIT);
 	}
