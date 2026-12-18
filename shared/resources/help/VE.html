@@ -1,8 +1,9 @@
 <HTML>
 <HEAD>
 <META CHARSET="utf-8">
-   <TITLE>Equivalent Airspeed</TITLE>
-   </HEAD>
+<TITLE>Equivalent Airspeed</TITLE>
+<STYLE>body { font-family: "Times New Roman", Times, serif; }</STYLE>
+</HEAD>
 <BODY BGCOLOR="#FFFFFF" background="images/graph.gif">
 
 <H1 ALIGN=CENTER>Equivalent Airspeed</H1>
@@ -11,37 +12,19 @@
 
 <P ALIGN=CENTER><HR WIDTH="60%"></P>
 
-<P>This parameter represents equivalent airspeed. Given a particular
-<A HREF="VT.html">true airspeed</A>, this is the "equivalent"
-airspeed that you would have to have under standard sea level
-conditions to attain the same <A HREF="qbar.html">dynamic
-pressure</A>.</P>
+<P>The speed at standard sea level conditions that would produce the same <A HREF="qbar.html">dynamic pressure</A> as the actual <A HREF="VT.html">true airspeed</A>.</P>
 
 <P><HR WIDTH="60%"></P>
 
-<P>The following method is used by this program to calculate
-equivalent airspeed:</P>
+<P>Calculated by these methods:</P>
 
 <UL>
-   <LI>Equivalent airspeed is defined by the following equation as a
-   function of <A HREF="VT.html">true airspeed</A> (<i>V</i><sub>T</sub>) and <A HREF="sigma.html">density
-   ratio</A> with altitude (<i>&sigma;</i>):
-   
-   <P ALIGN=CENTER><IMG SRC="images/VEm1.png" ALIGN=middle>
-   </P>
-   
-   <LI>If you know the <A HREF="qbar.html">dynamic pressure</A> (<span style="text-decoration:overline"><i>q</i></span>), you can calculate equivalent
-   airspeed using the following equation:
-   
+   <LI>From <A HREF="VT.html">true airspeed</A> (<i>V</i><sub>T</sub>) and the <A HREF="sigma.html">density ratio</A> (<i>&sigma;</i>):
+   <P ALIGN=CENTER><IMG SRC="images/VEm1.png" ALIGN=middle></P>
+   <LI>From the <A HREF="qbar.html">dynamic pressure</A> (<span style="text-decoration:overline"><i>q</i></span>):
    <P ALIGN=CENTER><IMG SRC="images/VEm2.png" ALIGN=middle></P>
-   
-   <P>Where <i>&rho;</i><sub>0</sub> is the static
-   air density at sea level under standard conditions.</P>
-   
-   <P ALIGN=CENTER>&nbsp;</P>
+   <P>Where <i>ρ</i><sub>0</sub> is the static air density at sea level.</P>
 </UL>
-
-
 
 <P>&nbsp;</P>
 </BODY>

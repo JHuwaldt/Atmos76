@@ -1,50 +1,37 @@
 <HTML>
-	<HEAD>
+<HEAD>
 <META CHARSET="utf-8">
-		<TITLE>
-			Mach Number
-		</TITLE>
-		</HEAD>
-	<BODY BGCOLOR="#FFFFFF" background="images/graph.gif">
-		<H1 ALIGN=CENTER>
-			Mach Number
-		</H1>
-		<P ALIGN=CENTER STYLE="font-size:xx-large"><i>M</i></P>
-		<P ALIGN=CENTER>
-			<HR WIDTH="60%">
-		</P>
-		<P>
-			This parameter represents Mach number. Mach number is defined as the ratio of the local <A HREF="VT.html">true airspeed</A> to the local <A HREF="a.html">speed of sound</A>. It is a measure of how fast the air is moving relative to the speed of sound in that air. If the air (or an object through stationary air) is moving at Mach = 0.90, then it is moving at 90% of the local speed of sound. Some people over simplify Mach number by assuming that the speed of sound is a constant, but actually, the speed of sound is a function of air <A HREF="T.html">temperature</A>, so it varies with <A HREF="altitude.html">altitude</A>.
-		</P>
-		<P>
-			<HR WIDTH="60%">
-		</P>
-		<P>
-			The following methods are used by this program to calculate Mach number:
-		</P>
-		<UL>
-			<LI>Mach number is defined as the local <A HREF="VT.html">true airspeed</A> divided by the local <A HREF="a.html">speed of sound</A>:
-			<P ALIGN=CENTER>
-				<IMG SRC="images/Machm1.png" ALIGN=middle>
-			</P>
-			<LI>If you know the <A HREF="P.html">static pressure</A> at altitude (<i>P</i>) and the <A HREF="PT.html">total pressure</A> (<i>P</i><sub>T</sub>), then you can calculate <A HREF="Mach.html">Mach number</A> using the following equation:
-			<P ALIGN=CENTER>
-				<IMG SRC="images/Machm2.png" ALIGN=middle>
-			</P>
-			<LI>If you know the <A HREF="T.html">static temperature</A> at altitude (<i>T</i>) and the <A HREF="TT.html">total temperature</A> (<i>T</i><sub>T</sub>), then you can calculate <A HREF="Mach.html">Mach number</A> using the following equation:
-			<P ALIGN=CENTER><IMG SRC="images/Machm3.png" ALIGN=middle></P>
-			<LI>If you know the <A HREF="rho.html">static density</A> at altitude (<i>&rho;</i>) and the <A HREF="rhoT.html">total density</A> (<i>&rho;</i><sub>T</sub>), then you can calculate <A HREF="Mach.html">Mach number</A> using the following equation:
-			<P ALIGN=CENTER><IMG SRC="images/Machm4.png" ALIGN=middle></P>
-			<LI>If you know the <A HREF="VC.html">calibrated airspeed</A> and the <A HREF="delta.html">pressure ratio</A> with altitude, you can calculate Mach number using the following equation:
-			<P ALIGN=CENTER>
-				<IMG SRC="images/Machm5.png" ALIGN=middle>
-			</P>
-			<P>
-				Where <i>a</i><sub>0</sub> is the speed of sound at sea level and <i>&gamma;</i> is the specific heat ratio for air (=1.4).
-			</P>
-		</UL>
-		<P>
-			&nbsp;
-		</P>
-	</BODY>
+<TITLE>Mach Number</TITLE>
+<STYLE>body { font-family: "Times New Roman", Times, serif; }</STYLE>
+</HEAD>
+<BODY BGCOLOR="#FFFFFF" background="images/graph.gif">
+
+<H1 ALIGN=CENTER>Mach Number</H1>
+
+<P ALIGN=CENTER STYLE="font-size:xx-large"><i>M</i></P>
+
+<P ALIGN=CENTER><HR WIDTH="60%"></P>
+
+<P>Defined as the ratio of the <A HREF="VT.html">true airspeed</A> to the local <A HREF="a.html">speed of sound</A>. The speed of sound depends on <A HREF="T.html">temperature</A>, so it varies with <A HREF="altitude.html">altitude</A>, and a given airspeed is not a fixed Mach number.</P>
+
+<P><HR WIDTH="60%"></P>
+
+<P>Calculated by these methods:</P>
+
+<UL>
+   <LI>By definition, <A HREF="VT.html">true airspeed</A> divided by <A HREF="a.html">speed of sound</A>:
+   <P ALIGN=CENTER><IMG SRC="images/Machm1.png" ALIGN=middle></P>
+   <LI>From <A HREF="P.html">static pressure</A> (<i>P</i>) and <A HREF="PT.html">total pressure</A> (<i>P</i><sub>T</sub>):
+   <P ALIGN=CENTER><IMG SRC="images/Machm2.png" ALIGN=middle></P>
+   <LI>From <A HREF="T.html">static temperature</A> (<i>T</i>) and <A HREF="TT.html">total temperature</A> (<i>T</i><sub>T</sub>):
+   <P ALIGN=CENTER><IMG SRC="images/Machm3.png" ALIGN=middle></P>
+   <LI>From <A HREF="rho.html">static density</A> (<i>ρ</i>) and <A HREF="rhoT.html">total density</A> (<i>ρ</i><sub>T</sub>):
+   <P ALIGN=CENTER><IMG SRC="images/Machm4.png" ALIGN=middle></P>
+   <LI>From <A HREF="VC.html">calibrated airspeed</A> and the <A HREF="delta.html">pressure ratio</A>:
+   <P ALIGN=CENTER><IMG SRC="images/Machm5.png" ALIGN=middle></P>
+   <P>Where <i>a</i><sub>0</sub> is the speed of sound at sea level and <i>&gamma;</i> is the specific heat ratio of air (=1.4).</P>
+</UL>
+
+<P>&nbsp;</P>
+</BODY>
 </HTML>

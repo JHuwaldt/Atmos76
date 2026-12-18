@@ -1,41 +1,28 @@
 <HTML>
-	<HEAD>
+<HEAD>
 <META CHARSET="utf-8">
-		<TITLE>
-			Dynamic Viscosity
-		</TITLE>
-		</HEAD>
-	<BODY BGCOLOR="#FFFFFF" background="images/graph.gif">
-		<H1 ALIGN=CENTER>
-			Dynamic Viscosity Coefficient
-		</H1>
-		<P ALIGN=CENTER STYLE="font-size:xx-large"><i>&mu;</i></P>
-		<P ALIGN=CENTER>
-			<HR WIDTH="60%">
-		</P>
-		<P>
-			This parameter represents the dynamic viscosity coefficient of the air.
-		</P>
-		<P>
-			<HR WIDTH="60%">
-		</P>
-		<P>
-			The following method is used by this program to calculate dynamic viscosity coefficient:
-		</P>
-		<UL>
-			<LI>The dynamic viscosity coefficient for air is a function of <A HREF="T.html">static temperature</A> alone. However, for the purposes of this program, it is more efficient to cast it as a function of <A HREF="theta.html">temperature ratio</A> (<i>&theta;</i>) instead. The following equation is an approximate formula used for the standard atmosphere:
-			<P ALIGN=CENTER>
-				<IMG SRC="images/mum1.png" ALIGN=middle>
-			</P>
-			<P>
-				This gives the dynamic viscosity coefficient in units of lbf-sec/ft^2.
-			</P>
-			<P ALIGN=CENTER>
-				&nbsp;
-			</P>
-		</UL>
-		<P>
-			&nbsp;
-		</P>
-	</BODY>
+<TITLE>Dynamic Viscosity</TITLE>
+<STYLE>body { font-family: "Times New Roman", Times, serif; }</STYLE>
+</HEAD>
+<BODY BGCOLOR="#FFFFFF" background="images/graph.gif">
+
+<H1 ALIGN=CENTER>Dynamic Viscosity</H1>
+
+<P ALIGN=CENTER STYLE="font-size:xx-large"><i>&mu;</i></P>
+
+<P ALIGN=CENTER><HR WIDTH="60%"></P>
+
+<P>Dynamic viscosity coefficient of the air.</P>
+
+<P><HR WIDTH="60%"></P>
+
+<P>Calculated as follows:</P>
+
+<UL>
+   <LI>A function of <A HREF="T.html">static temperature</A> alone, expressed here through the <A HREF="theta.html">temperature ratio</A> (<i>&theta;</i>). This approximate formula for the standard atmosphere gives lbf&middot;s/ft<sup>2</sup>:
+   <P ALIGN=CENTER><IMG SRC="images/mum1.png" ALIGN=middle></P>
+</UL>
+
+<P>&nbsp;</P>
+</BODY>
 </HTML>

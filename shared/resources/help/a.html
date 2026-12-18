@@ -1,42 +1,31 @@
 <HTML>
-	<HEAD>
+<HEAD>
 <META CHARSET="utf-8">
-		<TITLE>
-			Speed of Sound
-		</TITLE>
-		</HEAD>
-	<BODY BGCOLOR="#FFFFFF" background="images/graph.gif">
-		<H1 ALIGN=CENTER>
-			Speed of Sound
-		</H1>
-		<P ALIGN=CENTER STYLE="font-size:xx-large"><i>a</i></P>
-		<P ALIGN=CENTER>
-			<HR WIDTH="60%">
-		</P>
-		<P>
-			This parameter represents the speed of sound. This is the <A HREF="VT.html">true airspeed</A> of a sound wave in the air at a given <A HREF="T.html">temperature</A>. Air in general is compressible. When a disturbance produces a small pressure change at a certain point (like your vocal chords), this pressure change will propagate through the air as a pressure wave at the speed of sound.
-		</P>
-		<P>
-			<HR WIDTH="60%">
-		</P>
-		<P>
-			The following methods are used by this program to calculate the speed of sound:
-		</P>
-		<UL>
-			<LI>The speed of sound is defined as a function of <A HREF="T.html">temperature</A>. However, for the purposes of this program, casting temperature as <A HREF="theta.html">temperature ratio</A> is more efficient:
-			<P ALIGN=CENTER>
-				<IMG SRC="images/am1.png" ALIGN=middle>
-			</P>
-			<P>
-				Where <i>a</i><sub>0</sub> is the speed of sound at sea level under standard conditions.
-			</P>
-			<LI>If you know the <A HREF="VT.html">true airspeed</A> and <A HREF="Mach.html">Mach number</A>, you can calculate the speed of sound with the following equation:
-			<P ALIGN=CENTER>
-				<IMG SRC="images/am2.png" ALIGN=middle>
-			</P>
-		</UL>
-		<P>
-			&nbsp;
-		</P>
-	</BODY>
+<TITLE>Speed of Sound</TITLE>
+<STYLE>body { font-family: "Times New Roman", Times, serif; }</STYLE>
+</HEAD>
+<BODY BGCOLOR="#FFFFFF" background="images/graph.gif">
+
+<H1 ALIGN=CENTER>Speed of Sound</H1>
+
+<P ALIGN=CENTER STYLE="font-size:xx-large"><i>a</i></P>
+
+<P ALIGN=CENTER><HR WIDTH="60%"></P>
+
+<P>Speed at which a small pressure disturbance, such as sound, travels through the air. It depends on the <A HREF="T.html">temperature</A>.</P>
+
+<P><HR WIDTH="60%"></P>
+
+<P>Calculated by these methods:</P>
+
+<UL>
+   <LI>The speed of sound is defined as a function of <A HREF="T.html">temperature</A>. However, for the purposes of this program, it is expressed here through the <A HREF="theta.html">temperature ratio</A>:
+   <P ALIGN=CENTER><IMG SRC="images/am1.png" ALIGN=middle></P>
+   <P>Where <i>a</i><sub>0</sub> is the speed of sound at sea level under standard conditions.</P>
+   <LI>From <A HREF="VT.html">true airspeed</A> and <A HREF="Mach.html">Mach number</A>:
+   <P ALIGN=CENTER><IMG SRC="images/am2.png" ALIGN=middle></P>
+</UL>
+
+<P>&nbsp;</P>
+</BODY>
 </HTML>

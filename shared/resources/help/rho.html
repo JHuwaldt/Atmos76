@@ -1,47 +1,31 @@
 <HTML>
 <HEAD>
 <META CHARSET="utf-8">
-   <TITLE>Static Density at Altitude</TITLE>
-   </HEAD>
+<TITLE>Static Density at Altitude</TITLE>
+<STYLE>body { font-family: "Times New Roman", Times, serif; }</STYLE>
+</HEAD>
 <BODY BGCOLOR="#FFFFFF" background="images/graph.gif">
 
 <H1 ALIGN=CENTER>Static Density at Altitude</H1>
 
-<P ALIGN=CENTER STYLE="font-size:xx-large"><i>&rho;</i></P>
+<P ALIGN=CENTER STYLE="font-size:xx-large"><i>ρ</i></P>
 
 <P ALIGN=CENTER><HR WIDTH="60%"></P>
 
-<P>This parameter represents the static air density at altitude.</P>
+<P>Static air density at altitude.</P>
 
 <P><HR WIDTH="60%"></P>
 
-<P>The following methods are used by this program to calculate the
-static density:</P>
+<P>Calculated by these methods:</P>
 
 <UL>
-   <LI>In this context, the static density at altitude is defined as
-   the <A HREF="sigma.html">density ratio</A> calculated by the
-   atmosphere model times the static density at sea level:
-   
-   <P ALIGN=CENTER><IMG SRC="images/rhom1.png" ALIGN=middle>
-   </P>
-   
-   <P>Where <i>&rho;</i><sub>0</sub> is the static
-   density at sea level under standard conditions.</P>
-   
-   <LI>If you know the <A HREF="rhoT.html">total density</A> at
-   altitude (<i>&rho;</i><sub>T</sub>) and the
-   <A HREF="Mach.html">Mach number</A> (M), then you can calculate
-   the static density with the following equation:
-   
-   <P ALIGN=CENTER><IMG SRC="images/rhom2.png" ALIGN=middle>
-   </P>
-   
-   <P>Where <i>&gamma;</i> is the specific
-   heat ratio of air (=1.4).</P>
+   <LI>The <A HREF="sigma.html">density ratio</A> from the model times the static density at sea level:
+   <P ALIGN=CENTER><IMG SRC="images/rhom1.png" ALIGN=middle></P>
+   <P>Where <i>ρ</i><sub>0</sub> is the static density at sea level.</P>
+   <LI>From <A HREF="rhoT.html">total density</A> (<i>ρ</i><sub>T</sub>) and <A HREF="Mach.html">Mach number</A> (M):
+   <P ALIGN=CENTER><IMG SRC="images/rhom2.png" ALIGN=middle></P>
+   <P>Where <i>&gamma;</i> is the specific heat ratio of air (=1.4).</P>
 </UL>
-
-
 
 <P>&nbsp;</P>
 </BODY>

@@ -1,49 +1,33 @@
 <HTML>
-	<HEAD>
+<HEAD>
 <META CHARSET="utf-8">
-		<TITLE>
-			Altitude above Mean Sea Level
-		</TITLE>
-		</HEAD>
-	<BODY BGCOLOR="#FFFFFF" background="images/graph.gif">
-		<H1 ALIGN=CENTER>
-			Altitude above Mean Sea Level
-		</H1>
-		<P ALIGN=CENTER STYLE="font-size:xx-large"><i>h</i></P>
-		<P ALIGN=CENTER>
-			<HR WIDTH="60%">
-		</P>
-		<P>
-			This parameter represents the altitude above mean sea level (MSL) in the imaginary "standard atmosphere" that is being modeled. In reality, atmospheric properties may vary with geographical location, weather, etc, but the use of a standard atmosphere model allows aerospace engineers and others to have a common ground for describing how atmosphereic properties such as <A HREF="P.html">pressure</A> and <A HREF="T.html">temperature</A> typically vary with altitude. An atmosphere model is provided as an algorithm where you provide altitude and the <A HREF="delta.html">ratio of pressure at altitude with that at sea level</A> , <A HREF="theta.html">ratio of temperature at altitude and at sea level</A>, and the <A HREF="sigma.html">ratio of density at altitude and at sea level</A> are calculated. From that information, all other atmospheric properties can be calculated. This atmosphere information can then be used to help calculate various airspeeds and other useful information.
-		</P>
-		<P>
-			<HR WIDTH="60%">
-		</P>
-		<P>
-			The following methods are used by this program to calculate the altitude:
-		</P>
-		<UL>
-			<LI>Altitude can be back solved iteratively from the atmosphere model if you know any of the following standard atmosphere "output" parameters: <A HREF="delta.html">pressure ratio</A> (<i>&delta;</i>), <A HREF="sigma.html">density ratio</A> (<i>&sigma;</i>), or <A HREF="theta.html">temperature ratio</A> (<i>&theta;</i>).
-			<LI>If you know <A HREF="VE.html">equivalent airspeed</A> and <A HREF="Mach.html">Mach number</A>, you can iteratively find an altitude that solves the following equation:
-			<P ALIGN=CENTER>
-				<IMG SRC="images/altitudem1.png" ALIGN=middle>
-			</P>
-			<P>
-				Where <i>a</i><sub>0</sub> is the speed of sound at sea level under standard conditions.
-			</P>
-			<LI>If you know <A HREF="VE.html">equivalent</A> and <A HREF="VC.html">calibrated airspeed</A>, you can iteratively find an altitude that will solve the following <A HREF="delta.html">pressure ratio</A> (<i>&delta;</i>) equation.
-			<P ALIGN=CENTER>
-				<IMG SRC="images/altitudem2.png" ALIGN=middle>
-			</P>
-			<P>
-				Where <i>&gamma;</i> is the ratio of specific heats for air (1.4), and <i>a</i><sub>0</sub> is the speed of sound at sea level.
-			</P>
-		</UL>
-		<P>
-			&nbsp;
-		</P>
-		<P>
-			&nbsp;
-		</P>
-	</BODY>
+<TITLE>Altitude above Mean Sea Level</TITLE>
+<STYLE>body { font-family: "Times New Roman", Times, serif; }</STYLE>
+</HEAD>
+<BODY BGCOLOR="#FFFFFF" background="images/graph.gif">
+
+<H1 ALIGN=CENTER>Altitude above Mean Sea Level</H1>
+
+<P ALIGN=CENTER STYLE="font-size:xx-large"><i>h</i></P>
+
+<P ALIGN=CENTER><HR WIDTH="60%"></P>
+
+<P>Altitude above mean sea level (MSL) in the standard atmosphere, an idealized model that gives engineers a common reference for how <A HREF="P.html">pressure</A>, <A HREF="T.html">temperature</A>, and <A HREF="rho.html">density</A> vary with altitude. Given altitude, the model gives the <A HREF="delta.html">pressure ratio</A>, <A HREF="theta.html">temperature ratio</A> and <A HREF="sigma.html">density ratio</A> (relative to sea level), from which all other properties follow.</P>
+
+<P><HR WIDTH="60%"></P>
+
+<P>Calculated by these methods:</P>
+
+<UL>
+   <LI>Solved iteratively from the model if you know the <A HREF="delta.html">pressure ratio</A> (<i>&delta;</i>), <A HREF="sigma.html">density ratio</A> (<i>&sigma;</i>) or <A HREF="theta.html">temperature ratio</A> (<i>&theta;</i>).
+   <LI>If you know <A HREF="VE.html">equivalent airspeed</A> and <A HREF="Mach.html">Mach number</A>, solved iteratively from:
+   <P ALIGN=CENTER><IMG SRC="images/altitudem1.png" ALIGN=middle></P>
+   <P>Where <i>a</i><sub>0</sub> is the speed of sound at sea level.</P>
+   <LI>If you know <A HREF="VE.html">equivalent airspeed</A> and <A HREF="VC.html">calibrated airspeed</A>, solved iteratively from this <A HREF="delta.html">pressure ratio</A> equation:
+   <P ALIGN=CENTER><IMG SRC="images/altitudem2.png" ALIGN=middle></P>
+   <P>Where <i>&gamma;</i> is the ratio of specific heats for air (1.4) and <i>a</i><sub>0</sub> is the speed of sound at sea level.</P>
+</UL>
+
+<P>&nbsp;</P>
+</BODY>
 </HTML>
