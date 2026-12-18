@@ -12,3 +12,4 @@
 
 # Subversion working copy metadata
 .svn/
+/nbdist/
