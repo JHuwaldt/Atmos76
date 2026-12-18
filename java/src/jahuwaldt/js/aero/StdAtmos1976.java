@@ -1,5 +1,5 @@
 /*
- *   StdAtmos1976 -- Properties of the ICAO 1976 Standard Atmosphere
+ *   StdAtmos1976 -- Properties of the U.S. 1976 Standard Atmosphere
  *   
  *   Copyright (C) 1998-2015 by Joseph A. Huwaldt
  *   All rights reserved.
@@ -39,7 +39,7 @@ import jahuwaldt.tools.math.MathTools;
 
 /**
  * This class provides methods for calculating the atmospheric properties of the
- * ICAO 1976 Standard Atmosphere to an arbitrary altitude (above 3280839.9 ft
+ * U.S. 1976 Standard Atmosphere to an arbitrary altitude (above 3280839.9 ft
  * the values are constant).
  *
  * <p> Modified by: Joseph A. Huwaldt  </p>

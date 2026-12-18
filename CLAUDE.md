@@ -4,7 +4,7 @@ Guidance for Claude Code (claude.ai/code) in this repository.
 
 ## Purpose
 
-Atmos76 calculates the properties of the U.S./ICAO 1976 Standard Atmosphere. The user types whichever values they know (altitude, pressure ratio, airspeeds, Mach number...) and the other 17 parameters are calculated. There are two versions that read and write the same `.atm76` files:
+Atmos76 calculates the properties of the U.S. 1976 Standard Atmosphere. The user types whichever values they know (altitude, pressure ratio, airspeeds, Mach number...) and the other 17 parameters are calculated. There are two versions that read and write the same `.atm76` files:
 
 - `java/`: the original Swing app, "Atmos76 (Java)" (Java 11, Ant or NetBeans).
 - `swift/`: a SwiftUI port for macOS 13+ and iOS 16+ (`swift/ParamTools` package plus `swift/Atmos76 Project`).

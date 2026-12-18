@@ -13,7 +13,7 @@ public enum AtmosInfo {
     public static var about: AppInfo {
         AppInfo(name: name, version: version, modDate: modDate, author: author,
                 authorEmail: "jhuwaldt@mac.com",
-                tagline: "Program for calculating the properties of a U.S./ICAO 1976 Standard Atmosphere",
+                tagline: "Program for calculating the properties of a U.S. 1976 Standard Atmosphere",
                 homepage: URL(string: "https://github.com/JHuwaldt/Atmos76")!,
                 homepageText: "github.com/JHuwaldt/Atmos76",
                 splash: PackageImage.load("Splash", ext: "png", bundle: .module))

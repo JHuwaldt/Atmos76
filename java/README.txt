@@ -5,7 +5,7 @@ Date:  November 26, 2026
 Web site:  http://thehuwaldtfamily.org/java/Applications/StdAtmosphere/StdAtmosphere.html
 
 
-This Java program models the U.S./ICAO 1976 Standard Atmosphere properties to an altitude of 1000 km with an easy to use interface.  Simply type in the parameters that you know (such as altitude) with the appropriate units, and the other properties will be calculated automatically.  Parameters can be entered in any order in a wide variety of units.  As soon as enough information has been entered, the remaining parameters will be updated automatically.
+This Java program models the U.S. 1976 Standard Atmosphere properties to an altitude of 1000 km with an easy to use interface.  Simply type in the parameters that you know (such as altitude) with the appropriate units, and the other properties will be calculated automatically.  Parameters can be entered in any order in a wide variety of units.  As soon as enough information has been entered, the remaining parameters will be updated automatically.
 
 Installation Instructions:
 
@@ -103,7 +103,7 @@ Began tracking the revision history for this program. This release (1.1.4) fixed
 
 
 Legal Notice:
-Atmos76 is a program for calculating the properties of a 1976 ICAO Standard Atmosphere.
+Atmos76 is a program for calculating the properties of a U.S. 1976 Standard Atmosphere.
 Copyright (C) 1998-2025  Joseph A. Huwaldt
 
 This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 3 of the License, or (at your option) any later version.
