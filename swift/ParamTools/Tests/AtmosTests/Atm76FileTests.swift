@@ -61,6 +61,30 @@ final class Atm76FileTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(db2["VT"]?.value), try XCTUnwrap(db["VT"]?.value), accuracy: 1e-9)
     }
 
+    /// A typed Re/l is saved with the unit "1/ft". The Java reader used to fail on it.
+    func testReadsATypedReynoldsPerLength() throws {
+        let text = """
+        <?xml version="1.0" encoding="UTF-8" ?>
+        <Comments>
+        \t<String value="test"/>
+        </Comments>
+        <Inputs>
+        \t<Param label="altitude"><Parameter value="30000.0" unit="ft"/></Param>
+        \t<Param label="VT"><Parameter value="470.0" unit="kn"/></Param>
+        \t<Param label="Re/l"><Parameter value="2000000.0" unit="1/ft"/></Param>
+        </Inputs>
+        <Outputs>
+        </Outputs>
+        """
+        let db = try AtmosDatabase.make()
+        try Atm76File(data: Data(text.utf8)).apply(to: db)
+        let re = try XCTUnwrap(db["Re/l"])
+        XCTAssertTrue(re.isManuallyInput)
+        XCTAssertEqual(try XCTUnwrap(re.value), 2e6, accuracy: 1e-6)
+        XCTAssertEqual(re.unit.symbol, "1/ft")
+        XCTAssertEqual(try XCTUnwrap(db["M"]?.value), 0.7973775101949, accuracy: 1e-9)   // as the Java app gives
+    }
+
     func testRejectsGarbage() {
         XCTAssertThrowsError(try Atm76File(data: Data("<Inputs><Param label=\"x\"><Parameter value=\"abc\" unit=\"\"/></Param>".utf8)))
     }
