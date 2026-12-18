@@ -9,21 +9,28 @@ This Java program models the U.S. 1976 Standard Atmosphere properties to an alti
 
 Installation Instructions:
 
-MacOS:
+macOS:
 You should have received this application as a compressed disk image file (Atmos76_Java_#.#.#_MacOS.dmg). This disk image file, when mounted (by double-clicking on it), should contain the application icon (Atmos76 (Java)), this readme file (README.txt), and some license related legalese.
 
-To install this program, simply drag the Atmos76 (Java) icon to a convenient location on your hard drive. In MacOS this is usually the "Applications" directory, but you are free to put it anywhere you want.
+To install this program, simply drag the Atmos76 (Java) icon to a convenient location on your hard drive. In macOS this is usually the "Applications" directory, but you are free to put it anywhere you want.
 
-The application file should work properly on MacOS 14.5 and later right out of the box. No additional software required (you do not need to have Java installed).
+The application file should work properly on macOS 14.5 and later right out of the box. No additional software required (you do not need to have Java installed).
 
-On MacOS the security settings will prevent you from being able to run this program since it was downloaded from the internet and is does not have an Apple Developer ID signature (I am not an "identified developer").  After trying to run it the first time and dismissing the warnings, you will need to do the following:
+On macOS the security settings will prevent you from being able to run these programs since they were downloaded from the internet and do not have an Apple Developer ID signature (I am not an "identified developer").  After trying to run one for the first time and dismissing the warnings, you will need to do the following:
 
-1) Open System Preferences
-2) Open Security & Privacy
+1) Open System Settings
+2) Open Privacy & Security
 3) Scroll down to "Security"
-4) Find a message saying that Atmos76 (Java) was prevented from running because it is from an unknown developer and click the "Run Anyway" button.
+4) Find a message saying that Atmos76 was prevented from running because it is from an unknown developer and click the "Open Anyway" button.
 
 You should be able to run Atmos76 from then on.
+
+Alternatively, you can remove the quarantine flag that macOS puts on downloaded files, using the Terminal.  Copy the application to its final location first, then open Terminal and run the command for the version you installed (adjust the path if you put the application somewhere other than "Applications"):
+
+    xattr -dr com.apple.quarantine "/Applications/Atmos76.app"
+    xattr -dr com.apple.quarantine "/Applications/Atmos76 (Java).app"
+
+After that the application should start with a double-click.  You can also drag the application icon onto the Terminal window after typing "xattr -dr com.apple.quarantine " (with a trailing space) to fill in the path.
 
 
 Windows:
@@ -50,10 +57,10 @@ Version: 2.0.0 18-DEC-2026
 * Changed the license to the GNU General Public License version 3 or later (the library code is under the GNU Lesser General Public License version 3 or later).
 * Fixed a bug where typing in a temperature in degrees Fahrenheit or Celsius would fail.
 * Fixed a bug where files containing a Reynolds number per unit length (1/ft) could not be read back in.
-* Made the help pages more concise.
+* Made the help pages more concise and equations easier to read.
 
 Version: 1.6.5c 26-NOV-2026
-* Fixed an issue with running on MacOS 27.2. Other OS versions are unchanged.
+* Fixed an issue with running on macOS 27.2. Other OS versions are unchanged.
 
 Version: 1.6.5b 05-FEB-2025
 * Fixed an issue with running on MacOS 15.1. Other OS versions are unchanged.
