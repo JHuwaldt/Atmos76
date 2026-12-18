@@ -44,7 +44,7 @@ env -i HOME=$HOME PATH=/usr/bin:/bin:/usr/sbin:/sbin xcodebuild -project Atmos76
 ## Rules
 
 - **Shared Swift files are copies.** `Sources/ParamTools`, `Sources/ParamToolsUI` and `Tests/ParamToolsTests` exist byte for byte in `~/Programming/WingGeometry/swift/ParamTools` too. Keep them identical: when you change one, change the other (the sync skill `synch-swift-paramtools` does this).
-- Formulas do their math in SI through the unit-checked readers (`try q[0].kelvins`), so display units never matter. Temperatures are always absolute: the Java `thetafn_T` fails on a typed temperature, the Swift one does not.
+- Formulas do their math in SI through the unit-checked readers (`try q[0].kelvins`), so display units never matter. Temperatures are always absolute (kelvin), never offset scales like °F.
 - Method order in `AtmosDatabase` matters (the first usable method wins) and matches `Atmos76.initParams`. Labels are also the keys in saved files, so don't rename them.
 - `JavaReferenceData.swift` and `JavaModelData.swift` are generated from the Java program; don't edit them by hand. To regenerate, build the network in a throwaway Java class, print every parameter for each input case, and convert.
 - Don't put the user's real e-mail address in commits; commits use the GitHub noreply address.

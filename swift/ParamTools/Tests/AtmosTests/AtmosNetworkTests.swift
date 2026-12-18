@@ -2,8 +2,7 @@ import XCTest
 import ParamTools
 @testable import Atmos
 
-/// Checks the Java version can't pass (it fails on typed temperatures), and what the Swift
-/// version does differently on purpose.
+/// Checks beyond the Java reference cases.
 final class AtmosNetworkTests: XCTestCase {
 
     private func make() throws -> ParamDatabase { try AtmosDatabase.make() }
@@ -21,7 +20,7 @@ final class AtmosNetworkTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(db["theta"]?.value), 0.794029, accuracy: 1e-6)
     }
 
-    /// Typing the temperature works in every unit (Java threw "°F is non-linear").
+    /// Typing the temperature works in every unit.
     func testTypedTemperatureInEveryUnit() throws {
         let t = -47.83112691772271                      // °F at 30000 ft
         let want = 0.794028751837859

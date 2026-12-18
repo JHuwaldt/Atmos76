@@ -35,7 +35,7 @@ import jahuwaldt.js.ParamTools.*;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author  Joseph A. Huwaldt   Date: October 13, 1998
-*  @version July 24, 2011
+*  @version December 18, 2026
 **/
 public class thetafn_T extends AbstractParamMethod<Dimensionless> implements AtmosSharedData {
 	
@@ -59,11 +59,12 @@ public class thetafn_T extends AbstractParamMethod<Dimensionless> implements Atm
 	*  @return  Temperature ratio (T/To).
 	**/
 	public Parameter<Dimensionless> calc(Parameter[] inputs) {
-		Parameter T = inputs[0];
+		//	Temperatures must be absolute (Kelvin) here.  Dividing the Parameters directly fails
+		//	("is non-linear, cannot convert") when T is in an offset scale like Fahrenheit or Celsius.
+		double T = inputs[0].doubleValue(Temperature.UNIT);
+		double T0 = atmosModel.T0().doubleValue(Temperature.UNIT);
 		
-		Parameter theta = T.divide(atmosModel.T0());
-		
-		return theta;
+		return Parameter.valueOf(T/T0, Dimensionless.UNIT);
 	}
 
 }

@@ -4,9 +4,6 @@ import ParamTools
 
 /// Replays inputs through the Swift parameter network and compares every parameter with the
 /// values the Java solver gave (see `JavaReferenceData.swift`).
-///
-/// The Java version can't take a typed temperature (it fails with "°F is non-linear, cannot
-/// convert"), so those cases aren't in the data; `AtmosNetworkTests` covers them.
 final class JavaReferenceTests: XCTestCase {
 
     /// The units the data names its inputs in.
