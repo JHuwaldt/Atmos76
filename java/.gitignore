@@ -1,0 +1,14 @@
+# Ant build output
+/bin/
+/jars/
+/dist/
+/build/
+
+# NetBeans
+/nbproject/private/
+
+# macOS
+.DS_Store
+
+# Subversion working copy metadata
+.svn/
