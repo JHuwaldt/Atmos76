@@ -139,8 +139,8 @@
         <delete dir="${bin}"/>
         <delete dir="${jars}"/>
         <delete dir="${basedir}/${dist}/${ant.project.name}.app"/>
-        <delete includeemptydirs="true">
-            <fileset dir="${basedir}/${dist}" includes="*.jar" />
+        <delete includeemptydirs="true" quiet="true">
+            <fileset dir="${basedir}/${dist}" includes="*.jar" erroronmissingdir="false" />
         </delete>
     </target>
 </project>
