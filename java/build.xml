@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project name="Atmos76" default="install" basedir=".">
     <property name="dispName" value="Atmos76 (Java)"/> <!-- Application display name-->
-    <property name="version" value="1.6.5c"/> <!-- MacOS version string -->
+    <property name="version" value="2.0.0"/> <!-- MacOS version string -->
     <property name="src" location="src"/> <!-- java source folder -->
     <property name="bin" location="bin"/> <!-- intermediate build products -->
     <property name="jars" location="jars"/> <!-- jar files -->

@@ -1,7 +1,7 @@
 README for:  Atmos76 (1976 Standard Atmosphere)
 Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
-Version:  1.6.5c
-Date:  November 26, 2026
+Version:  2.0.0
+Date:  December 18, 2026
 Web site:  http://thehuwaldtfamily.org/java/Applications/StdAtmosphere/StdAtmosphere.html
 
 
@@ -45,6 +45,13 @@ You may want to create a shell script to do this for you.
 
 
 Revision History:
+Version: 2.0.0 18-DEC-2026
+* Added a SwiftUI version of Atmos76 for macOS and iOS that reads and writes the same .atm76 files. This Java application is now called "Atmos76 (Java)".
+* Changed the license to the GNU General Public License version 3 or later (the library code is under the GNU Lesser General Public License version 3 or later).
+* Fixed a bug where typing in a temperature in degrees Fahrenheit or Celsius would fail.
+* Fixed a bug where files containing a Reynolds number per unit length (1/ft) could not be read back in.
+* Made the help pages more concise.
+
 Version: 1.6.5c 26-NOV-2026
 * Fixed an issue with running on MacOS 27.2. Other OS versions are unchanged.
 
