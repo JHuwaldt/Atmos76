@@ -52,7 +52,7 @@
             <zipgroupfileset refid="lib.jars"/>
             <!-- Inject resources -->
             <fileset dir="${resources}/" excludes="${resources}/Manifest"/>
-            <fileset dir="${shared_resources}/"/>
+            <fileset dir="${shared_resources}/" excludes="**/.DS_Store"/>
             <fileset dir="${src}/" excludes="**/*.java"/>
         </jar>
     </target>
@@ -79,7 +79,7 @@
                 icon="${resources_macosx}/${ant.project.name}.icns"
                 jvmversion="11+"
                 version="${version}"
-                bundleid="jahuwaldt.${ant.project.name}"
+                bundleid="jahuwaldt.${ant.project.name}-Java"
                 highResolutionCapable="true"
                 allowMixedLocalizations="true"
             >
