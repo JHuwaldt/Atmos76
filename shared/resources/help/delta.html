@@ -1,0 +1,46 @@
+<HTML>
+	<HEAD>
+<META CHARSET="utf-8">
+		<TITLE>
+			Pressure Ratio at Altitude
+		</TITLE>
+		</HEAD>
+	<BODY BGCOLOR="#FFFFFF" background="images/graph.gif">
+		<H1 ALIGN=CENTER>
+			Pressure Ratio at Altitude
+		</H1>
+		<P ALIGN=CENTER STYLE="font-size:xx-large"><i>&delta;</i></P>
+		<P ALIGN=CENTER>
+			<HR WIDTH="60%">
+		</P>
+		<P>
+			This parameter represents the ratio of static pressure at altitude with that at sea level. This parameter is calculated by the standard atmosphere model as a function of <A HREF="altitude.html">altitude</A>.
+		</P>
+		<P>
+			<HR WIDTH="60%">
+		</P>
+		<P>
+			The following methods are used by this program to calculate the pressure ratio:
+		</P>
+		<UL>
+			<LI>The pressure ratio is calculated by the standard atmosphere model as a function of <A HREF="altitude.html">altitude</A>.
+			<LI>If you know the <A HREF="P.html">static pressure</A> at atltitude, then you can calculate the pressure ratio as follows (from the definition of <i>&delta;</i>):
+			<P ALIGN=CENTER>
+				<IMG SRC="images/deltam1.png" ALIGN=middle>
+			</P>
+			<P>
+				Where <i>P</i><sub>0</sub> is the static pressure at sea level under standard conditions.
+			</P>
+			<LI>If you know both the <A HREF="VC.html">calibrated airspeed</A> and the <A HREF="Mach.html">Mach number</A>, you can calculate the pressure ratio using the following equation:
+			<P ALIGN=CENTER>
+				<IMG SRC="images/deltam2.png" ALIGN=middle>
+			</P>
+			<P>
+				Where <i>a</i><sub>0</sub> is the speed of sound at sea level and <i>&gamma;</i> is the specific heat ratio for air (=1.4).
+			</P>
+		</UL>
+		<P>
+			&nbsp;
+		</P>
+	</BODY>
+</HTML>

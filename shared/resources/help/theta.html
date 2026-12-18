@@ -1,0 +1,50 @@
+<HTML>
+<HEAD>
+<META CHARSET="utf-8">
+   <TITLE>Temperature Ratio at Altitude</TITLE>
+   </HEAD>
+<BODY BGCOLOR="#FFFFFF" background="images/graph.gif">
+
+<H1 ALIGN=CENTER>Temperature Ratio at Altitude</H1>
+
+<P ALIGN=CENTER STYLE="font-size:xx-large"><i>&theta;</i></P>
+
+<P ALIGN=CENTER><HR WIDTH="60%"></P>
+
+<P>This parameter represents the ratio of <A HREF="T.html">static
+temperature</A> at altitude with that at sea level. This parameter is
+calculated by the standard atmosphere model as a function of
+<A HREF="altitude.html">altitude</A>.</P>
+
+<P><HR WIDTH="60%"></P>
+
+<P>The following methods are used by this program to calculate the
+temperature ratio:</P>
+
+<UL>
+   <LI>The temperature ratio is calculated by the standard atmosphere
+   model as a function of <A HREF="altitude.html">altitude</A>.
+   
+   <LI>If you know the <A HREF="T.html">static temperature</A> at
+   atltitude, then you can calculate the temperature ratio as follows
+   (from the definition of <i>&theta;</i>):
+   
+   <P ALIGN=CENTER><IMG SRC="images/thetam1.png" ALIGN=middle></P>
+   
+   <P>Where <i>T</i><sub>0</sub> is the static
+   temperature at sea level under standard conditions.</P>
+   
+   <LI>If you know the <A HREF="a.html">speed of sound</A>, you can
+   calculate the temperature ratio using the following equation:
+   
+   <P ALIGN=CENTER><IMG SRC="images/thetam2.png" ALIGN=middle></P>
+   
+   <P>Where <i>a</i><sub>0</sub> is the speed of
+   sound at sea level under standard conditions.</P>
+</UL>
+
+
+
+<P>&nbsp;</P>
+</BODY>
+</HTML>

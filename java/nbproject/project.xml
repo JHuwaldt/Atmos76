@@ -7,6 +7,7 @@
             <source-roots>
                 <root id="src.dir"/>
                 <root id="resources.dir"/>
+                <root id="src.shared.dir" name="Shared Resources"/>
             </source-roots>
             <test-roots/>
         </data>

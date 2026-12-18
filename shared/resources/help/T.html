@@ -1,0 +1,44 @@
+<HTML>
+<HEAD>
+<META CHARSET="utf-8">
+   <TITLE>Static Temperature at Altitude</TITLE>
+   </HEAD>
+<BODY BGCOLOR="#FFFFFF" background="images/graph.gif">
+
+<H1 ALIGN=CENTER>Static Temperature at Altitude</H1>
+
+<P ALIGN=CENTER STYLE="font-size:xx-large"><i>T</i></P>
+
+<P ALIGN=CENTER><HR WIDTH="60%"></P>
+
+<P>This parameter represents the static air temperature at altitude.
+</P>
+
+<P><HR WIDTH="60%"></P>
+
+<P>The following methods are used by this program to calculate the
+static temperature:</P>
+
+<UL>
+   <LI>In this context, the static temperature at altitude is defined
+   as the <A HREF="theta.html">temperature ratio</A> calculated by
+   the atmosphere model times the static temperature at sea level:
+   
+   <P ALIGN=CENTER><IMG SRC="images/Tm1.png" ALIGN=middle></P>
+   
+   <LI>If you know the <A HREF="TT.html">total temperature</A> at
+   altitude (<i>T</i><sub>T</sub>) and the
+   <A HREF="Mach.html">Mach number</A> (M), then you can calculate
+   the static temperature with the following equation:
+   
+   <P ALIGN=CENTER><IMG SRC="images/Tm2.png" ALIGN=middle></P>
+   
+   <P>Where <i>&gamma;</i> is the specific
+   heat ratio of air (=1.4).</P>
+</UL>
+
+
+
+<P>&nbsp;</P>
+</BODY>
+</HTML>
