@@ -8,6 +8,8 @@ Atmos76 calculates the properties of the U.S. 1976 Standard Atmosphere to an alt
 
 The 18 parameters are altitude (*h*), static density (*ρ*), pressure (*P*) and temperature (*T*), speed of sound (*a*), Mach number (*M*), true, equivalent and calibrated airspeed (*V*<sub>T</sub>, *V*<sub>E</sub>, *V*<sub>C</sub>), dynamic pressure (*q̄*), total density, pressure and temperature (*ρ*<sub>T</sub>, *P*<sub>T</sub>, *T*<sub>T</sub>), dynamic viscosity (*μ*), Reynolds number per unit length (*R*<sub>e</sub>/*l*) and the density, pressure and temperature ratios (*σ*, *δ*, *θ*). Every parameter has a help page with the equations used to find it.
 
+Source code: <https://github.com/JHuwaldt/Atmos76>. Downloads for macOS, Windows and Linux are on the [Releases page](https://github.com/JHuwaldt/Atmos76/releases).
+
 ## Screen shots
 
 Altitude and Mach number typed in, with the results shown in English units:
