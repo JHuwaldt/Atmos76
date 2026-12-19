@@ -2,10 +2,10 @@ README for:  Atmos76 (1976 Standard Atmosphere)
 Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
 Version:  2.0.0
 Date:  December 18, 2026
-Web site:  http://thehuwaldtfamily.org/java/Applications/StdAtmosphere/StdAtmosphere.html
+Web site:  https://github.com/JHuwaldt/Atmos76
 
 
-This Java program models the U.S. 1976 Standard Atmosphere properties to an altitude of 1000 km with an easy to use interface.  Simply type in the parameters that you know (such as altitude) with the appropriate units, and the other properties will be calculated automatically.  Parameters can be entered in any order in a wide variety of units.  As soon as enough information has been entered, the remaining parameters will be updated automatically.
+This Java program models the U.S. 1976 Standard Atmosphere properties to an altitude of 1000 km with an easy-to-use interface.  Simply type in the parameters that you know (such as altitude) with the appropriate units, and the other properties will be calculated automatically.  Parameters can be entered in any order in a wide variety of units.  As soon as enough information has been entered, the remaining parameters will be updated automatically.
 
 Installation Instructions:
 
@@ -14,7 +14,7 @@ You should have received this application as a compressed disk image file (Atmos
 
 To install this program, simply drag the Atmos76 (Java) icon to a convenient location on your hard drive. In macOS this is usually the "Applications" directory, but you are free to put it anywhere you want.
 
-The application file should work properly on macOS 14.5 and later right out of the box. No additional software required (you do not need to have Java installed).
+The application file should work properly on macOS 14.5 and later right out of the box. No additional software is required (you do not need to have Java installed).
 
 On macOS the security settings will prevent you from being able to run these programs since they were downloaded from the internet and do not have an Apple Developer ID signature (I am not an "identified developer").  After trying to run one for the first time and dismissing the warnings, you will need to do the following:
 
@@ -27,7 +27,6 @@ You should be able to run Atmos76 from then on.
 
 Alternatively, you can remove the quarantine flag that macOS puts on downloaded files, using the Terminal.  Copy the application to its final location first, then open Terminal and run the command for the version you installed (adjust the path if you put the application somewhere other than "Applications"):
 
-    xattr -dr com.apple.quarantine "/Applications/Atmos76.app"
     xattr -dr com.apple.quarantine "/Applications/Atmos76 (Java).app"
 
 After that the application should start with a double-click.  You can also drag the application icon onto the Terminal window after typing "xattr -dr com.apple.quarantine " (with a trailing space) to fill in the path.
@@ -118,7 +117,7 @@ Began tracking the revision history for this program. This release (1.1.4) fixed
 
 Legal Notice:
 Atmos76 is a program for calculating the properties of a U.S. 1976 Standard Atmosphere.
-Copyright (C) 1998-2025  Joseph A. Huwaldt
+Copyright (C) 1998-2026  Joseph A. Huwaldt
 
 This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 3 of the License, or (at your option) any later version.
 
@@ -127,11 +126,6 @@ This program is distributed in the hope that it will be useful, but WITHOUT ANY 
 You should have received a copy of the GNU General Public License along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 The source code for this program is available for download here:
-http://thehuwaldtfamily.org/java/Applications/StdAtmosphere/StdAtmosphere.html
+https://github.com/JHuwaldt/Atmos76
 
 Feel free to contact me if you have any problems or questions about this program.
-
-Ad astra,
-
-Joseph A. Huwaldt
-jhuwaldt@mac.com
