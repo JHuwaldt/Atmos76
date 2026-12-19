@@ -71,4 +71,4 @@ cp -R "dist/Atmos76 (Java).app" "$DEST_DIR/Atmos76 (Java).app"
 cp README.txt "$DEST_DIR/."
 ln -s /Applications "$DEST_DIR/Applications"
 rm -f "dist/$DEST_FILE_PFX.dmg"
-hdiutil create "dist/$DEST_FILE_PFX.dmg" -srcfolder "$DEST_DIR" -fs HFS+ -format UDZO -volname "Atmos76 (Java)" -ov
+../scripts/makeDmg.sh "$DEST_DIR" "Atmos76 (Java)" "dist/$DEST_FILE_PFX.dmg" "Atmos76 (Java).app"
